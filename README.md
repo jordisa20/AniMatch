@@ -180,6 +180,7 @@ AniMatch is a personalized anime recommendation app where users take a quiz on t
 | Logout | `[POST] /auth/logout` |
 
 ---
+# Milestone 8 - Progress
 
 ## Unit 8 — Sprint Planning Progress
 
@@ -189,3 +190,10 @@ AniMatch is a personalized anime recommendation app where users take a quiz on t
 - [x] Issues assigned to milestones
 - [x] Issues added to Sprint Board
 - [x] Board shared with codepathreview
+
+## Media
+
+![](/demos/milestone8.gif)
+
+---
+
