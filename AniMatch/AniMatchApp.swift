@@ -11,7 +11,7 @@ import SwiftUI
 struct AniMatchApp: App {
     var body: some Scene {
         WindowGroup {
-            LaunchView()
+            LoginView()
         }
     }
 }
