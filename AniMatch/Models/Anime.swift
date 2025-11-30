@@ -9,8 +9,11 @@ import Foundation
 struct Anime: Identifiable, Hashable {
     let id: UUID = UUID()
     let title: String
-    let image: String   // asset name
+    let image: String               // poster asset name
+    let genres: [String]
+    let synopsis: String
 }
+
 
 
 

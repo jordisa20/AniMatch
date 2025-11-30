@@ -10,6 +10,7 @@ import SwiftUI
 struct QuizView: View {
     @State private var quizModel = QuizModel()
     @State private var currentStep = 1   // 1 = Genres
+    @State private var selectedAnime: Anime? = nil
 
     var body: some View {
         switch currentStep {
@@ -20,17 +21,21 @@ struct QuizView: View {
         case 3:
             QuizCharactersView(quizModel: $quizModel, currentStep: $currentStep)
         case 4:
-            QuizSummaryView(
+            QuizSummaryView(quizModel: $quizModel, currentStep: $currentStep, onGenerateRecommendations: {
+                currentStep = 5
+            })
+        case 5:
+            QuizResultsView(
                 quizModel: $quizModel,
                 currentStep: $currentStep,
-                onGenerateRecommendations: {
-                    currentStep = 5
-                }
+                selectedAnime: $selectedAnime
             )
-        case 5:
-            QuizResultsView(quizModel: $quizModel, currentStep: $currentStep)
+        case 6:
+            if let anime = selectedAnime {
+                AnimeDetailView(anime: anime, currentStep: $currentStep)
+            }
         default:
-            Text("Error — invalid quiz step")
+            Text("Something went wrong")
         }
     }
 }

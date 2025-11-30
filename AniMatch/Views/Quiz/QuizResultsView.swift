@@ -10,13 +10,39 @@ import SwiftUI
 struct QuizResultsView: View {
     @Binding var quizModel: QuizModel
     @Binding var currentStep: Int
+    @Binding var selectedAnime: Anime?
     
     let mockRecommendations: [Anime] = [
-        Anime(title: "Attack on Titan", image: "aot"),
-        Anime(title: "Jujutsu Kaisen", image: "jjk"),
-        Anime(title: "Demon Slayer", image: "ds"),
-        Anime(title: "Tokyo Ghoul", image: "tg"),
-        Anime(title: "Naruto", image: "naruto")
+        Anime(
+            title: "Attack on Titan",
+            image: "aot",
+            genres: ["Action", "Thriller", "Dark Fantasy"],
+            synopsis: "After Titans breach the walls, Eren and his friends join the Scouts to fight back."
+        ),
+        Anime(
+            title: "Jujutsu Kaisen",
+            image: "jjk",
+            genres: ["Action", "Supernatural", "Shonen"],
+            synopsis: "Yuji Itadori swallows a cursed object and is thrown into the world of Jujutsu Sorcerers."
+        ),
+        Anime(
+            title: "Demon Slayer",
+            image: "ds",
+            genres: ["Action", "Historical", "Supernatural"],
+            synopsis: "Tanjiro becomes a Demon Slayer after his family is slaughtered and his sister is turned into a demon."
+        ),
+        Anime(
+            title: "Tokyo Ghoul",
+            image: "tg",
+            genres: ["Horror", "Psychological", "Supernatural"],
+            synopsis: "College student Kaneki becomes half-ghoul and must survive in a hostile world."
+        ),
+        Anime(
+            title: "Naruto",
+            image: "naruto",
+            genres: ["Action", "Adventure", "Shonen"],
+            synopsis: "Naruto Uzumaki dreams of becoming Hokage while dealing with a dangerous power inside him."
+        )
     ]
 
     var body: some View {
@@ -40,6 +66,7 @@ struct QuizResultsView: View {
                                     .frame(width: 110, height: 170)
                                     .cornerRadius(12)
                                     .onTapGesture {
+                                        selectedAnime = anime
                                         currentStep = 6
                                     }
 

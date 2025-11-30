@@ -8,21 +8,9 @@
 import SwiftUI
 
 struct HomeView: View {
-    
-    // Temporary mock data for now – later we load real results
-    let recommendedAnime = [
-        Anime(title: "Naruto", image: "naruto"),
-        Anime(title: "Attack on Titan", image: "aot"),
-        Anime(title: "Jujutsu Kaisen", image: "jjk")
-    ]
-    let continueWatching = [
-        Anime(title: "Attack on Titan", image: "aot"),
-        Anime(title: "Jujutsu Kaisen", image: "jjk")
-    ]
-    
     var body: some View {
         NavigationStack {
-            ZStack{
+            ZStack {
                 LinearGradient(
                     gradient: Gradient(colors: [
                         Color("GradientTop"),
@@ -32,12 +20,14 @@ struct HomeView: View {
                     endPoint: .bottom
                 )
                 .ignoresSafeArea()
-            
+                
                 ScrollView(showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 26) {
                         
                         // Start Quiz button
-                        NavigationLink(destination: QuizView()) {
+                        NavigationLink {
+                            QuizView()
+                        } label: {
                             Text("Start New Quiz")
                                 .font(.system(size: 20, weight: .bold))
                                 .frame(maxWidth: .infinity)
@@ -56,23 +46,15 @@ struct HomeView: View {
                         
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 14) {
-                                ForEach(recommendedAnime) { anime in
-                                    NavigationLink(destination: AnimeDetailView()) {
-                                        VStack(alignment: .leading, spacing: 6) {
-                                            Image(anime.image)
-                                                .resizable()
-                                                .scaledToFill()
-                                                .frame(width: 110, height: 170)
-                                                .clipped()
-                                                .cornerRadius(10)
-
-                                            Text(anime.title)
-                                                .font(.caption)
-                                                .foregroundColor(.white)
-                                                .lineLimit(1)
-                                                .frame(width: 110, alignment: .leading)
-                                        }
-                                    }
+                                ForEach(0..<5, id: \.self) { _ in
+                                    Rectangle()
+                                        .fill(Color.white.opacity(0.1))
+                                        .frame(width: 110, height: 170)
+                                        .cornerRadius(10)
+                                        .overlay(
+                                            Text("Poster")
+                                                .foregroundColor(.white.opacity(0.7))
+                                        )
                                 }
                             }
                             .padding(.horizontal, 8)
@@ -86,28 +68,19 @@ struct HomeView: View {
                         
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 14) {
-                                ForEach(continueWatching) { anime in
-                                    NavigationLink(destination: AnimeDetailView()) {
-                                        VStack(alignment: .leading, spacing: 6) {
-                                            Image(anime.image)
-                                                .resizable()
-                                                .scaledToFill()
-                                                .frame(width: 110, height: 170)
-                                                .clipped()
-                                                .cornerRadius(10)
-
-                                            Text(anime.title)
-                                                .font(.caption)
-                                                .foregroundColor(.white)
-                                                .lineLimit(1)
-                                                .frame(width: 110, alignment: .leading)
-                                        }
-                                    }
+                                ForEach(0..<3, id: \.self) { _ in
+                                    Rectangle()
+                                        .fill(Color.white.opacity(0.1))
+                                        .frame(width: 110, height: 170)
+                                        .cornerRadius(10)
+                                        .overlay(
+                                            Text("Poster")
+                                                .foregroundColor(.white.opacity(0.7))
+                                        )
                                 }
                             }
                             .padding(.horizontal, 8)
                         }
-                        
                     }
                     .padding(.horizontal, 16)
                 }
@@ -119,4 +92,5 @@ struct HomeView: View {
 #Preview {
     HomeView()
 }
+
 
