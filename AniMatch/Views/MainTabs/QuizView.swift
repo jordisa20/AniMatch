@@ -6,8 +6,24 @@
 //
 
 import SwiftUI
+
 struct QuizView: View {
+    @State private var quizModel = QuizModel()
+    @State private var currentStep = 1   // 1 = Genres
+
     var body: some View {
-        Text("Quiz Screen")
+        switch currentStep {
+        case 1:
+            QuizGenresView(quizModel: $quizModel, currentStep: $currentStep)
+        case 2:
+            QuizThemesView(quizModel: $quizModel, currentStep: $currentStep)
+        case 3:
+            QuizCharactersView(quizModel: $quizModel, currentStep: $currentStep)
+        case 4:
+            QuizSummaryView(quizModel: $quizModel, currentStep: $currentStep)
+        default:
+            Text("Error — invalid quiz step")
+        }
     }
 }
+
