@@ -20,7 +20,13 @@ struct QuizView: View {
         case 3:
             QuizCharactersView(quizModel: $quizModel, currentStep: $currentStep)
         case 4:
-            QuizSummaryView(quizModel: $quizModel, currentStep: $currentStep)
+            QuizSummaryView(
+                quizModel: $quizModel,
+                currentStep: $currentStep,
+                onGenerateRecommendations: {
+                    currentStep = 5
+                }
+            )
         default:
             Text("Error — invalid quiz step")
         }
