@@ -6,10 +6,11 @@
 //
 import Foundation
 
-struct Anime: Identifiable {
-    let id = UUID()
+struct Anime: Identifiable, Hashable {
+    let id: UUID = UUID()
     let title: String
-    let image: String
+    let image: String   // asset name
 }
+
 
 

@@ -37,7 +37,7 @@ struct HomeView: View {
                     VStack(alignment: .leading, spacing: 26) {
                         
                         // Start Quiz button
-                        NavigationLink(destination: QuizGenresView()) {
+                        NavigationLink(destination: QuizView()) {
                             Text("Start New Quiz")
                                 .font(.system(size: 20, weight: .bold))
                                 .frame(maxWidth: .infinity)

@@ -27,6 +27,8 @@ struct QuizView: View {
                     currentStep = 5
                 }
             )
+        case 5:
+            QuizResultsView(quizModel: $quizModel, currentStep: $currentStep)
         default:
             Text("Error — invalid quiz step")
         }
