@@ -9,9 +9,22 @@ import SwiftUI
 
 @main
 struct AniMatchApp: App {
+    @State private var isLoggedIn = false
+    @State private var showSignUp = false
+    
     var body: some Scene {
         WindowGroup {
-            MainTabView()
+            if isLoggedIn {
+                MainTabView()
+            } else {
+                NavigationStack {
+                    LoginView(
+                        isLoggedIn: $isLoggedIn,
+                        showSignUp: $showSignUp
+                    )
+                }
+            }
         }
     }
 }
+

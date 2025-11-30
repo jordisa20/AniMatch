@@ -8,6 +8,9 @@
 import SwiftUI
 
 struct LoginView: View {
+    @Binding var isLoggedIn: Bool
+    @Binding var showSignUp: Bool
+    
     @State private var email = ""
     @State private var password = ""
     
@@ -52,7 +55,7 @@ struct LoginView: View {
                 
                 // Login button
                 Button(action: {
-                    print("Login tapped")
+                    isLoggedIn = true    // temporary until real authentication
                 }) {
                     Text("Login")
                         .frame(maxWidth: .infinity)
@@ -71,7 +74,10 @@ struct LoginView: View {
                         .font(.subheadline)
                     
                     Button("Sign Up") {
-                        print("Sign Up tapped")
+                        showSignUp = true
+                    }
+                    .navigationDestination(isPresented: $showSignUp) {
+                        SignUpView(isLoggedIn: $isLoggedIn)
                     }
                     .foregroundColor(.white)
                     .font(.subheadline.bold())
@@ -84,5 +90,8 @@ struct LoginView: View {
 }
 
 #Preview {
-    LoginView()
+    LoginView(
+        isLoggedIn: .constant(false),
+        showSignUp: .constant(false)
+    )
 }

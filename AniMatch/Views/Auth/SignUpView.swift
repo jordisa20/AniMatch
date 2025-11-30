@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct SignUpView: View {
+    @Binding var isLoggedIn: Bool
+    
     @State private var username = ""
     @State private var email = ""
     @State private var password = ""
@@ -53,7 +55,7 @@ struct SignUpView: View {
                 
                 // CREATE ACCOUNT BUTTON
                 Button(action: {
-                    print("Create Account tapped")
+                    isLoggedIn = true    // temporary until backend
                 }) {
                     Text("Create Account")
                         .frame(maxWidth: .infinity)
@@ -86,5 +88,6 @@ struct SignUpView: View {
 }
 
 #Preview {
-    SignUpView()
+    SignUpView(isLoggedIn: .constant(false))
 }
+
