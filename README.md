@@ -1,0 +1,180 @@
+
+# AniMatch
+
+## Table of Contents
+1. [Overview](#Overview)
+2. [Product Spec](#Product-Spec)
+3. [Wireframes](#Wireframes)
+4. [Schema](#Schema)
+
+## Overview
+
+### Description
+AniMatch is a personalized anime recommendation app where users take a quiz on their favorite **genres, themes, and character types**. Based on their answers, the app generates **anime recommendations** and lets users track their **watchlist and completed anime**.
+
+### App Evaluation
+- **Category:** Entertainment / Social
+- **Mobile:** Mobile-first quiz experience with watchlist tracking and optional notifications
+- **Story:** Helps anime fans avoid the struggle of “What should I watch next?” by recommending shows based on personal taste
+- **Market:** Huge and growing global anime audience (Crunchyroll, Netflix, Funimation, etc.)
+- **Habit:** Users return after finishing an anime to get new recommendations and update watchlist
+- **Scope:** Realistic and achievable within course timeline (Quiz → Results → Watchlist → Profile)
+
+---
+
+## Product Spec
+
+### 1. User Stories (Required and Optional)
+
+**Required Must-have Stories**
+* User can create an account (Sign Up)
+* User can log in / log out
+* User can take a 4-step anime quiz (Genres → Themes → Characters → Summary)
+* User receives personalized anime results
+* User can view anime details (synopsis, rating, genres, etc.)
+* User can add anime to a Watchlist
+* User can mark anime as completed
+* User can view Watchlist (ongoing + completed)
+
+**Optional**
+* Episode progress tracking (e.g., Ep 7 / 12)
+* User ratings for anime
+* Push notifications for new recommendations
+* Avatar / profile customization
+* Import anime watch history from external anime platforms
+* Social comparison with friends
+
+---
+
+### 2. Screen Archetypes
+
+- [ ] **Launch Screen**
+  * Branding intro
+- [ ] **Login Screen**
+  * User can log into an existing account
+- [ ] **Sign Up Screen**
+  * User can create an account
+- [ ] **Home Screen**
+  * Start quiz + view recommendations + continue watching
+- [ ] **Quiz 1 — Genres**
+  * User selects preferred genres
+- [ ] **Quiz 2 — Themes**
+  * User selects preferred story themes
+- [ ] **Quiz 3 — Characters**
+  * User selects favorite character types
+- [ ] **Quiz 4 — Summary**
+  * User reviews answers and submits to generate recommendations
+- [ ] **Results Screen**
+  * User sees recommended anime based on quiz
+- [ ] **Anime Detail Screen**
+  * User views synopsis, rating, genres + add to Watchlist buttons
+- [ ] **Watchlist Screen**
+  * User views ongoing and completed anime
+- [ ] **Profile Screen**
+  * User sees stats and can navigate to Settings
+- [ ] **Settings Screen**
+  * Display mode, accent color, and account settings
+
+---
+
+### 3. Navigation
+
+**Tab Navigation** (Tab to Screen)
+- Home
+- Quiz
+- Watchlist
+- Profile
+
+**Flow Navigation** (Screen to Screen)
+- Launch Screen → Login
+- Login → Home OR Sign Up
+- Sign Up → Home
+- Home → Quiz start
+- Quiz → Next quiz step → Summary → Results
+- Results → Anime Detail
+- Anime Detail → Watchlist
+- Profile → Settings
+- Settings → Profile
+- Logout → Login
+
+---
+
+## Wireframes
+
+| Screen | Image |
+|--------|--------|
+| Launch | ![](/wireframes/launchScreen.png) |
+| Login | ![](/wireframes/login.png) |
+| Sign Up | ![](/wireframes/signUp.png) |
+| Home | ![](/wireframes/home.png) |
+| Genres | ![](/wireframes/genres.png) |
+| Themes | ![](/wireframes/themes.png) |
+| Characters | ![](/wireframes/characters.png) |
+| Summary | ![](/wireframes/summary.png) |
+| Results | ![](/wireframes/results.png) |
+| Anime Detail | ![](/wireframes/animeDetail.png) |
+| Watchlist | ![](/wireframes/watchlist.png) |
+| Profile | ![](/wireframes/profile.png) |
+| Settings | ![](/wireframes/settings.png) |
+
+### [BONUS] Digital Wireframes & Mockups
+![](/wireframes/overview.png)
+
+### [BONUS] Interactive Prototype
+![](/wireframes/prototype.gif)
+
+---
+
+## Schema
+
+### Models
+
+**User**
+| Property | Type | Description |
+|----------|------|-------------|
+| userId | String | Unique identifier for each user |
+| username | String | Display name |
+| email | String | Login email |
+| password | String | Login password |
+| avatar | File/String | Profile image (optional) |
+| accentColor | String | Saved accent color preference |
+| displayMode | String | System / Light / Dark mode |
+| stats | Object | Completed count, watching count, avg rating |
+
+**Anime**
+| Property | Type | Description |
+|----------|------|-------------|
+| animeId | String | Unique identifier |
+| title | String | Anime name |
+| image | File/String | Cover image |
+| synopsis | String | Anime description |
+| genres | Array | List of genres |
+| themes | Array | List of themes |
+| characters | Array | Character types |
+| rating | Number | Average rating |
+| episodes | Number | Episode count |
+
+**Watchlist**
+| Property | Type | Description |
+|----------|------|-------------|
+| userId | String | Owner of list |
+| animeId | String | Anime saved |
+| progress | Number | Episode progress (optional) |
+| status | String | "Watching" or "Completed" |
+| userRating | Number | Optional user rating |
+
+---
+
+### Networking
+
+| Screen | Network Requests |
+|--------|------------------|
+| Login / Sign Up | `[POST] /auth/login` • `[POST] /auth/register` |
+| Home | `[GET] /anime/recommended` |
+| Quiz | `[GET] /quiz/options` • `[POST] /quiz/submit` |
+| Results | `[GET] /anime/recommended` |
+| Anime Detail | `[GET] /anime/:id` • `[POST] /watchlist/add` |
+| Watchlist | `[GET] /watchlist/:userId` • `[POST] /watchlist/update` |
+| Profile | `[GET] /user/:id` |
+| Settings | `[POST] /settings/update` |
+| Logout | `[POST] /auth/logout` |
