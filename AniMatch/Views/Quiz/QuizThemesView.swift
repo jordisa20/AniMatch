@@ -1,0 +1,69 @@
+//
+//  QuizThemesView.swift
+//  AniMatch
+//
+//  Created by Jordan Johnson on 11/30/25.
+//
+
+import SwiftUI
+
+struct QuizThemesView: View {
+    @Binding var quizModel: QuizModel
+    @Binding var currentStep: Int
+
+    let themes = [
+        "Friendship", "Betrayal", "Revenge", "Redemption", "Adventure",
+        "Survival", "Coming of Age", "Hero's Journey", "War", "Comedy"
+    ]
+
+    var body: some View {
+        ZStack {
+            LinearGradient(colors: [.purple, .black], startPoint: .top, endPoint: .bottom)
+                .ignoresSafeArea()
+
+            VStack(alignment: .leading) {
+                Text("Select your favorite Themes")
+                    .font(.title).bold()
+                    .foregroundColor(.white)
+                    .padding(.bottom, 20)
+
+                LazyVGrid(columns: Array(repeating: .init(.flexible(), spacing: 12), count: 2), spacing: 12) {
+                    ForEach(themes, id: \.self) { theme in
+                        let isSelected = quizModel.selectedThemes.contains(theme)
+
+                        Text(theme)
+                            .padding()
+                            .frame(maxWidth: .infinity)
+                            .background(isSelected ? Color.white : Color.white.opacity(0.2))
+                            .foregroundColor(isSelected ? .purple : .white)
+                            .cornerRadius(12)
+                            .onTapGesture {
+                                if isSelected {
+                                    quizModel.selectedThemes.removeAll { $0 == theme }
+                                } else {
+                                    quizModel.selectedThemes.append(theme)
+                                }
+                            }
+                    }
+                }
+                .padding(.bottom, 40)
+
+                Spacer()
+
+                Button(action: {
+                    currentStep = 3
+                }) {
+                    Text("Continue")
+                        .bold()
+                        .frame(maxWidth: .infinity)
+                        .padding()
+                        .background(quizModel.selectedThemes.isEmpty ? Color.gray : Color.white)
+                        .foregroundColor(.purple)
+                        .cornerRadius(12)
+                }
+                .disabled(quizModel.selectedThemes.isEmpty)
+            }
+            .padding()
+        }
+    }
+}
