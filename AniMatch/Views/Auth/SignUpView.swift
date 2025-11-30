@@ -8,12 +8,15 @@
 import SwiftUI
 
 struct SignUpView: View {
+    @Environment(\.dismiss) private var dismiss
+
     @Binding var isLoggedIn: Bool
     
     @State private var username = ""
     @State private var email = ""
     @State private var password = ""
     @State private var confirmPassword = ""
+    @State private var signupError = ""
     
     var body: some View {
         ZStack {
@@ -55,7 +58,15 @@ struct SignUpView: View {
                 
                 // CREATE ACCOUNT BUTTON
                 Button(action: {
-                    isLoggedIn = true    // temporary until backend
+                    if username.isEmpty || email.isEmpty || password.isEmpty || confirmPassword.isEmpty {
+                        signupError = "All fields are required."
+                    } else if password != confirmPassword {
+                        signupError = "Passwords do not match."
+                    } else {
+                        signupError = ""
+                        isLoggedIn = true
+                        dismiss()
+                    }
                 }) {
                     Text("Create Account")
                         .frame(maxWidth: .infinity)
@@ -67,6 +78,13 @@ struct SignUpView: View {
                 }
                 .padding(.top, 6)
                 
+                if !signupError.isEmpty {
+                    Text(signupError)
+                        .foregroundColor(.red)
+                        .font(.subheadline)
+                        .padding(.top, 4)
+                }
+                
                 // LOGIN LINK
                 HStack {
                     Text("Already have an account?")
@@ -74,7 +92,7 @@ struct SignUpView: View {
                         .font(.subheadline)
                     
                     Button("Login") {
-                        print("Login tapped")
+                        dismiss()
                     }
                     .foregroundColor(.white)
                     .font(.subheadline.bold())

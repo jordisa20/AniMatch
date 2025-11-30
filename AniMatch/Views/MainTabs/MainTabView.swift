@@ -36,6 +36,7 @@ struct MainTabView: View {
                 }
         }
         .accentColor(Color("AccentPurple")) // matches Figma
+        .toolbar(.visible, for: .tabBar)
     }
 }
 

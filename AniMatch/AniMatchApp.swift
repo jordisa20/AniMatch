@@ -9,20 +9,22 @@ import SwiftUI
 
 @main
 struct AniMatchApp: App {
+    @State private var showLaunch = true
     @State private var isLoggedIn = false
-    @State private var showSignUp = false
-    
+
     var body: some Scene {
         WindowGroup {
-            if isLoggedIn {
-                MainTabView()
+            if showLaunch {
+                LaunchView()
+                    .onAppear {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                            withAnimation {
+                                showLaunch = false
+                            }
+                        }
+                    }
             } else {
-                NavigationStack {
-                    LoginView(
-                        isLoggedIn: $isLoggedIn,
-                        showSignUp: $showSignUp
-                    )
-                }
+                AuthRouter(isLoggedIn: $isLoggedIn)
             }
         }
     }

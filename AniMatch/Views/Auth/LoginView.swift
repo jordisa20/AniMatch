@@ -13,6 +13,7 @@ struct LoginView: View {
     
     @State private var email = ""
     @State private var password = ""
+    @State private var loginError = ""
     
     var body: some View {
         ZStack {
@@ -53,9 +54,20 @@ struct LoginView: View {
                     .cornerRadius(10)
                     .foregroundColor(.white)
                 
+                if !loginError.isEmpty {
+                    Text(loginError)
+                        .foregroundColor(.red)
+                        .font(.subheadline)
+                }
+                
                 // Login button
                 Button(action: {
-                    isLoggedIn = true    // temporary until real authentication
+                    if email.isEmpty || password.isEmpty {
+                        loginError = "Please enter email and password."
+                    } else {
+                        loginError = ""
+                        isLoggedIn = true
+                    }
                 }) {
                     Text("Login")
                         .frame(maxWidth: .infinity)
@@ -75,9 +87,6 @@ struct LoginView: View {
                     
                     Button("Sign Up") {
                         showSignUp = true
-                    }
-                    .navigationDestination(isPresented: $showSignUp) {
-                        SignUpView(isLoggedIn: $isLoggedIn)
                     }
                     .foregroundColor(.white)
                     .font(.subheadline.bold())
