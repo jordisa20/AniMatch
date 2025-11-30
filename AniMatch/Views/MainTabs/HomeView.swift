@@ -15,7 +15,10 @@ struct HomeView: View {
         Anime(title: "Attack on Titan", image: "aot"),
         Anime(title: "Jujutsu Kaisen", image: "jjk")
     ]
-    let continueWatching = Array(repeating: "aot", count: 3) // placeholder
+    let continueWatching = [
+        Anime(title: "Attack on Titan", image: "aot"),
+        Anime(title: "Jujutsu Kaisen", image: "jjk")
+    ]
     
     var body: some View {
         NavigationStack {
@@ -53,16 +56,21 @@ struct HomeView: View {
                         
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 14) {
-                                ForEach(recommendedAnime.indices, id: \.self) { _ in
+                                ForEach(recommendedAnime) { anime in
                                     NavigationLink(destination: AnimeDetailView()) {
-                                        ZStack {
-                                            Rectangle()
-                                                .fill(Color.white.opacity(0.1))
+                                        VStack(alignment: .leading, spacing: 6) {
+                                            Image(anime.image)
+                                                .resizable()
+                                                .scaledToFill()
                                                 .frame(width: 110, height: 170)
+                                                .clipped()
                                                 .cornerRadius(10)
 
-                                            Text("Poster")
-                                                .foregroundColor(.white.opacity(0.7))
+                                            Text(anime.title)
+                                                .font(.caption)
+                                                .foregroundColor(.white)
+                                                .lineLimit(1)
+                                                .frame(width: 110, alignment: .leading)
                                         }
                                     }
                                 }
@@ -78,17 +86,23 @@ struct HomeView: View {
                         
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 14) {
-                                ForEach(continueWatching.indices, id: \.self) { _ in
+                                ForEach(continueWatching) { anime in
                                     NavigationLink(destination: AnimeDetailView()) {
-                                        Rectangle()
-                                            .fill(Color.white.opacity(0.1))
-                                            .frame(width: 110, height: 170)
-                                            .cornerRadius(10)
+                                        VStack(alignment: .leading, spacing: 6) {
+                                            Image(anime.image)
+                                                .resizable()
+                                                .scaledToFill()
+                                                .frame(width: 110, height: 170)
+                                                .clipped()
+                                                .cornerRadius(10)
+
+                                            Text(anime.title)
+                                                .font(.caption)
+                                                .foregroundColor(.white)
+                                                .lineLimit(1)
+                                                .frame(width: 110, alignment: .leading)
+                                        }
                                     }
-                                    .overlay(
-                                        Text("Poster")
-                                            .foregroundColor(.white.opacity(0.7))
-                                    )
                                 }
                             }
                             .padding(.horizontal, 8)
