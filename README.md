@@ -178,3 +178,14 @@ AniMatch is a personalized anime recommendation app where users take a quiz on t
 | Profile | `[GET] /user/:id` |
 | Settings | `[POST] /settings/update` |
 | Logout | `[POST] /auth/logout` |
+
+---
+
+## Unit 8 — Sprint Planning Progress
+
+- [x] GitHub Project Board created
+- [x] Sprint 1 / Sprint 2 / Sprint 3 milestones created
+- [x] Issues created for all required features
+- [x] Issues assigned to milestones
+- [x] Issues added to Sprint Board
+- [x] Board shared with codepathreview
