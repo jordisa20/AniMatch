@@ -82,6 +82,7 @@ struct AnimeDetailView: View {
                 .padding(.bottom, 40)
             }
         }
+        .navigationBarBackButtonHidden(true)
         .toolbar {
             ToolbarItem(placement: .navigationBarLeading) {
                 Button("Back") {

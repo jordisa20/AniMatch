@@ -22,6 +22,7 @@ struct MainTabView: View {
                     Image(systemName: "questionmark.circle.fill")
                     Text("Quiz")
                 }
+                .id(UUID())
             
             WatchlistView()
                 .tabItem {
