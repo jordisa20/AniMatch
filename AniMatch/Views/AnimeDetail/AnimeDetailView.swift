@@ -9,7 +9,8 @@ import SwiftUI
 
 struct AnimeDetailView: View {
     let anime: Anime
-    @Binding var currentStep: Int     // so Back button works
+    @Binding var currentStep: Int
+    @EnvironmentObject var watchlistModel: WatchlistModel
     
     @State private var addedToWatchlist = false
     @State private var markedCompleted = false
@@ -22,7 +23,6 @@ struct AnimeDetailView: View {
             ScrollView {
                 VStack(spacing: 20) {
                     
-                    // Poster
                     Image(anime.image)
                         .resizable()
                         .scaledToFill()
@@ -31,29 +31,25 @@ struct AnimeDetailView: View {
                         .shadow(radius: 12)
                         .padding(.top, 10)
                     
-                    // Title
                     Text(anime.title)
                         .font(.title)
                         .bold()
                         .foregroundColor(.white)
                         .multilineTextAlignment(.center)
                     
-                    // Genres
                     Text(anime.genres.joined(separator: " • "))
                         .foregroundColor(.white.opacity(0.8))
                         .font(.callout)
                         .multilineTextAlignment(.center)
                     
-                    // Synopsis
                     Text(anime.synopsis)
                         .foregroundColor(.white.opacity(0.85))
                         .padding(.horizontal)
                         .font(.body)
                     
-                    // Buttons
                     VStack(spacing: 14) {
-                        
                         Button(action: {
+                            watchlistModel.addToWatchlist(anime)
                             addedToWatchlist = true
                         }) {
                             Text(addedToWatchlist ? "Added to Watchlist ✓" : "Add to Watchlist")
@@ -64,8 +60,9 @@ struct AnimeDetailView: View {
                                 .cornerRadius(12)
                         }
                         .disabled(addedToWatchlist)
-                        
+
                         Button(action: {
+                            watchlistModel.markCompleted(anime)
                             markedCompleted = true
                         }) {
                             Text(markedCompleted ? "Marked Completed ✓" : "Mark as Completed")
@@ -86,7 +83,7 @@ struct AnimeDetailView: View {
         .toolbar {
             ToolbarItem(placement: .navigationBarLeading) {
                 Button("Back") {
-                    currentStep = 5   // go back to Results
+                    currentStep = 5 // return to Results
                 }
                 .foregroundColor(.white)
             }
