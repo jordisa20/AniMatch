@@ -32,7 +32,11 @@ struct QuizView: View {
             )
         case 6:
             if let anime = selectedAnime {
-                AnimeDetailView(anime: anime, currentStep: $currentStep)
+                AnimeDetailView(
+                    anime: anime,
+                    origin: .quizResults,
+                    currentStep: $currentStep
+                )
             }
         default:
             Text("Something went wrong")

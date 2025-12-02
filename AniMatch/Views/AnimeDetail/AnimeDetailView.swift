@@ -9,7 +9,9 @@ import SwiftUI
 
 struct AnimeDetailView: View {
     let anime: Anime
+    let origin: AnimeDetailOrigin
     @Binding var currentStep: Int
+    @Environment(\.dismiss) private var dismiss
     @EnvironmentObject var watchlistModel: WatchlistModel
     
     @State private var addedToWatchlist = false
@@ -83,7 +85,12 @@ struct AnimeDetailView: View {
         .toolbar {
             ToolbarItem(placement: .navigationBarLeading) {
                 Button("Back") {
-                    currentStep = 5 // return to Results
+                    switch origin {
+                    case .quizResults:
+                        currentStep = 5        // go back to Quiz Results
+                    case .home, .watchlist:
+                        dismiss()              // go back to Home or Watchlist
+                    }
                 }
                 .foregroundColor(.white)
             }
