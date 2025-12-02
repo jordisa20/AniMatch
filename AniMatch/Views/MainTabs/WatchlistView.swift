@@ -14,61 +14,88 @@ struct WatchlistView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                LinearGradient(colors: [.purple, .black], startPoint: .top, endPoint: .bottom)
-                    .ignoresSafeArea()
-                
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 26) {
-                        
+                LinearGradient(
+                    colors: [Color("GradientTop"), Color("GradientBottom")],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .ignoresSafeArea()
+
+                ScrollView(showsIndicators: false) {
+                    VStack(alignment: .leading, spacing: 30) {
+
                         // WATCHLIST
-                        if watchlistModel.watchlist.isEmpty {
-                            Text("Nothing in your Watchlist yet")
-                                .foregroundColor(.white.opacity(0.7))
-                                .padding(.top, 60)
-                        } else {
-                            Text("Watchlist")
-                                .font(.title.bold())
-                                .foregroundColor(.white)
-                            
+                        if !watchlistModel.watchlist.isEmpty {
                             ScrollView(.horizontal, showsIndicators: false) {
                                 HStack(spacing: 14) {
                                     ForEach(watchlistModel.watchlist) { anime in
-                                        Image(anime.image)
-                                            .resizable()
-                                            .scaledToFill()
-                                            .frame(width: 110, height: 170)
-                                            .cornerRadius(10)
-                                            .onTapGesture {
-                                                selectedAnime = anime
-                                            }
+                                        VStack {
+                                            Image(anime.image)
+                                                .resizable()
+                                                .scaledToFill()
+                                                .frame(width: 110, height: 170)
+                                                .cornerRadius(10)
+                                                .onTapGesture { selectedAnime = anime }
+
+                                            Text(anime.title)
+                                                .foregroundColor(.white)
+                                                .font(.caption)
+                                                .frame(width: 110)
+                                                .multilineTextAlignment(.center)
+                                        }
                                     }
                                 }
+                                .padding(.horizontal, 8)
                             }
                         }
-                        
-                        // COMPLETED
+
+                        // COMPLETED SECTION
                         if !watchlistModel.completed.isEmpty {
                             Text("Completed")
-                                .font(.title.bold())
+                                .font(.title2.bold())
                                 .foregroundColor(.white)
-                            
+                                .padding(.horizontal, 8)
+
                             ScrollView(.horizontal, showsIndicators: false) {
                                 HStack(spacing: 14) {
                                     ForEach(watchlistModel.completed) { anime in
-                                        Image(anime.image)
-                                            .resizable()
-                                            .scaledToFill()
-                                            .frame(width: 110, height: 170)
-                                            .cornerRadius(10)
-                                            .onTapGesture {
-                                                selectedAnime = anime
-                                            }
+                                        VStack {
+                                            Image(anime.image)
+                                                .resizable()
+                                                .scaledToFill()
+                                                .frame(width: 110, height: 170)
+                                                .cornerRadius(10)
+                                                .onTapGesture { selectedAnime = anime }
+
+                                            Text(anime.title)
+                                                .foregroundColor(.white)
+                                                .font(.caption)
+                                                .frame(width: 110)
+                                                .multilineTextAlignment(.center)
+                                        }
                                     }
                                 }
+                                .padding(.horizontal, 8)
                             }
                         }
+
+                        // FINAL EMPTY STATE (only when BOTH are empty)
+                        if watchlistModel.watchlist.isEmpty && watchlistModel.completed.isEmpty {
+                            VStack(spacing: 12) {
+                                Text("Nothing here yet")
+                                    .font(.title2.bold())
+                                    .foregroundColor(.white)
+
+                                Text("Add anime from the Results or Home screen")
+                                    .foregroundColor(.white.opacity(0.75))
+                                    .font(.callout)
+                                    .multilineTextAlignment(.center)
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding(.top, 120)
+                        }
                     }
-                    .padding()
+                    .padding(.bottom, 40)
                 }
             }
             .navigationTitle("Watchlist")
@@ -83,4 +110,3 @@ struct WatchlistView: View {
         }
     }
 }
-
