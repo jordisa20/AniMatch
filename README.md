@@ -196,4 +196,24 @@ AniMatch is a personalized anime recommendation app where users take a quiz on t
 ![](/demos/milestone8.gif)
 
 ---
+# Milestone 9 - Progress
+
+## Unit 9 — Sprint 2 Build Progress
+
+- [x] Quiz Screen 1 — Genres (multi-select + Continue)
+- [x] Quiz Screen 2 — Themes (multi-select + Continue)
+- [x] Quiz Screen 3 — Characters (multi-select + Continue)
+- [x] Quiz Screen 4 — Summary (shows selected Genres / Themes / Characters)
+- [x] "Generate Recommendations" → Results navigation
+- [x] Results Screen displays anime recommendations (horizontal list)
+- [x] Tap recommendation → opens Anime Detail screen
+- [x] Anime Detail screen shows poster, title, genres & synopsis
+- [x] Back navigation from Anime Detail returns to Results screen
+- [x] Add to Watchlist + Mark Completed buttons functional (mock storage)
+
+## Media
+
+![](/demos/milestone9.gif)
+
+---
 
