@@ -34,10 +34,8 @@ struct HomeView: View {
                             Text("Start New Quiz")
                                 .font(AniFont.buttonPrimary)
                                 .frame(maxWidth: .infinity)
-                                .padding()
-                                .background(Color.aniAccent)
                                 .foregroundColor(.white)
-                                .cornerRadius(12)
+                                .buttonStyle(AniButtonStyle(filled: true))
                         }
                         .padding(.top, 24)   // ← L top spacing
 

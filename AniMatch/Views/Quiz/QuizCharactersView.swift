@@ -67,14 +67,8 @@ struct QuizCharactersView: View {
                         .bold()
                         .font(AniFont.buttonPrimary)
                         .frame(maxWidth: .infinity)
-                        .padding()
-                        .background(
-                            quizModel.selectedCharacters.isEmpty
-                            ? Color.gray.opacity(0.4)
-                            : Color.aniAccent
-                        )
                         .foregroundColor(.white)
-                        .cornerRadius(12)
+                        .buttonStyle(AniButtonStyle(filled: true))
                 }
                 .disabled(quizModel.selectedCharacters.isEmpty)
 

@@ -18,12 +18,8 @@ struct SettingsView: View {
 
     var body: some View {
         ZStack {
-            LinearGradient(
-                colors: [Color("GradientTop"), Color("GradientBottom")],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .ignoresSafeArea()
+            Color.aniBackground
+                .ignoresSafeArea()
 
             ScrollView {
                 VStack(spacing: 28) {

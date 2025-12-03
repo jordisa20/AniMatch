@@ -70,19 +70,11 @@ struct QuizResultsView: View {
 
                 Spacer()
 
-                Button(action: {
-                    quizModel = QuizModel()   // reset all selections
-                    currentStep = 1           // back to genres
-                }) {
-                    Text("Retake Quiz")
-                        .bold()
-                        .font(AniFont.buttonPrimary)
-                        .frame(maxWidth: .infinity)
-                        .padding()
-                        .background(Color.aniAccent)
-                        .foregroundColor(.white)
-                        .cornerRadius(12)
+                Button("Retake Quiz") {
+                    quizModel = QuizModel()
+                    currentStep = 1
                 }
+                .buttonStyle(AniButtonStyle(filled: true))
             }
             .padding()
         }

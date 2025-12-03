@@ -67,11 +67,9 @@ struct AnimeDetailView: View {
                                 : "Add to Watchlist"
                             )
                             .frame(maxWidth: .infinity)
-                            .padding()
                             .font(AniFont.buttonPrimary)
-                            .background(Color.aniAccent)
                             .foregroundColor(.white)
-                            .cornerRadius(12)
+                            .buttonStyle(AniButtonStyle(filled: true))
                         }
                         .disabled(addedToWatchlist ||
                                   watchlistModel.watchlist.contains(anime))
@@ -88,11 +86,9 @@ struct AnimeDetailView: View {
                                 : "Mark as Completed"
                             )
                             .frame(maxWidth: .infinity)
-                            .padding()
                             .font(AniFont.buttonPrimary)
-                            .background(Color.aniAccent)
                             .foregroundColor(.white)
-                            .cornerRadius(12)
+                            .buttonStyle(AniButtonStyle(filled: true))
                         }
                         .disabled(markedCompleted ||
                                   watchlistModel.completed.contains(anime))

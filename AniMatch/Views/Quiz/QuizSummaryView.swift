@@ -36,10 +36,8 @@ struct QuizSummaryView: View {
                             .bold()
                             .font(AniFont.buttonPrimary)
                             .frame(maxWidth: .infinity)
-                            .padding()
-                            .background(Color.aniAccent)
                             .foregroundColor(.white)
-                            .cornerRadius(12)
+                            .buttonStyle(AniButtonStyle(filled: true))
                     }
                     .padding(.top, 10)
                 }
