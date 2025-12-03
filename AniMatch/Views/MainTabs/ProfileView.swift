@@ -16,13 +16,8 @@ struct ProfileView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                // Background gradient
-                LinearGradient(
-                    colors: [Color("GradientTop"), Color("GradientBottom")],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-                .ignoresSafeArea()
+                Color.aniBackground
+                    .ignoresSafeArea()
                 
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 28) {
@@ -41,7 +36,7 @@ struct ProfileView: View {
                             
                             Text(username.isEmpty ? "Guest" : username)
                                 .font(.title2.bold())
-                                .foregroundColor(.white)
+                                .foregroundColor(Color.aniPrimaryText)
                         }
                         .padding(.top, 24)
                         
@@ -74,8 +69,8 @@ struct ProfileView: View {
                                 Text("Restart Quiz")
                                     .frame(maxWidth: .infinity)
                                     .padding()
-                                    .background(Color.white.opacity(0.9))
-                                    .foregroundColor(Color("AccentPurple"))
+                                    .background(Color.aniAccent)
+                                    .foregroundColor(.white)
                                     .font(.system(size: 18, weight: .semibold))
                                     .cornerRadius(12)
                             }
@@ -87,13 +82,13 @@ struct ProfileView: View {
                                 Text("Settings")
                                     .frame(maxWidth: .infinity)
                                     .padding()
-                                    .background(Color.white.opacity(0.16))
-                                    .foregroundColor(.white)
+                                    .background(Color.aniBackground.opacity(0.15))
+                                    .foregroundColor(Color.aniPrimaryText)
                                     .font(.system(size: 16, weight: .medium))
                                     .cornerRadius(12)
                                     .overlay(
                                         RoundedRectangle(cornerRadius: 12)
-                                            .stroke(Color.white.opacity(0.4), lineWidth: 1)
+                                            .stroke(Color.aniPrimaryText.opacity(0.4), lineWidth: 1)
                                     )
                             }
                         }
@@ -130,11 +125,11 @@ struct ProfileView: View {
             
             Text(label)
                 .font(.caption)
-                .foregroundColor(.white.opacity(0.8))
+                .foregroundColor(Color.aniSecondaryText)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 16)
-        .background(Color.white.opacity(0.12))
+        .background(Color.aniBackground.opacity(0.15))
         .cornerRadius(14)
     }
 }

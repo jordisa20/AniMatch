@@ -20,9 +20,7 @@ struct AnimeDetailView: View {
     
     var body: some View {
         ZStack {
-            LinearGradient(colors: [.purple, .black],
-                           startPoint: .top,
-                           endPoint: .bottom)
+            Color.aniBackground
                 .ignoresSafeArea()
             
             ScrollView {
@@ -41,18 +39,18 @@ struct AnimeDetailView: View {
                     Text(anime.title)
                         .font(.title)
                         .bold()
-                        .foregroundColor(.white)
+                        .foregroundColor(Color.aniPrimaryText)
                         .multilineTextAlignment(.center)
                     
                     // Genres
                     Text(anime.genres.joined(separator: " • "))
-                        .foregroundColor(.white.opacity(0.8))
+                        .foregroundColor(Color.aniSecondaryText)
                         .font(.callout)
                         .multilineTextAlignment(.center)
                     
                     // Synopsis
                     Text(anime.synopsis)
-                        .foregroundColor(.white.opacity(0.85))
+                        .foregroundColor(Color.aniSecondaryText)
                         .padding(.horizontal)
                         .font(.body)
                     
@@ -70,8 +68,8 @@ struct AnimeDetailView: View {
                                  : "Add to Watchlist")
                                 .frame(maxWidth: .infinity)
                                 .padding()
-                                .background(Color.white.opacity(0.9))
-                                .foregroundColor(.purple)
+                                .background(Color.aniAccent)
+                                .foregroundColor(.white)
                                 .cornerRadius(12)
                         }
                         .disabled(addedToWatchlist ||
@@ -88,8 +86,8 @@ struct AnimeDetailView: View {
                                  : "Mark as Completed")
                                 .frame(maxWidth: .infinity)
                                 .padding()
-                                .background(Color.white.opacity(0.9))
-                                .foregroundColor(.purple)
+                                .background(Color.aniAccent)
+                                .foregroundColor(.white)
                                 .cornerRadius(12)
                         }
                         .disabled(markedCompleted ||
@@ -106,7 +104,7 @@ struct AnimeDetailView: View {
             ToolbarItem(placement: .navigationBarLeading) {
                 Button(action: handleBack) {
                     Image(systemName: "chevron.left")
-                        .foregroundColor(.white)
+                        .foregroundColor(Color.aniPrimaryText)
                         .font(.title3)
                 }
             }

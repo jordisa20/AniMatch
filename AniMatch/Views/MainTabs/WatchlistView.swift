@@ -14,13 +14,9 @@ struct WatchlistView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                LinearGradient(
-                    colors: [Color("GradientTop"), Color("GradientBottom")],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-                .ignoresSafeArea()
-
+                Color.aniBackground
+                    .ignoresSafeArea()
+                
                 ScrollView(showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 30) {
 
@@ -40,6 +36,7 @@ struct WatchlistView: View {
                                                 .scaledToFill()
                                                 .frame(width: 110, height: 170)
                                                 .cornerRadius(10)
+                                                .shadow(color: Color.aniAccent.opacity(0.3), radius: 6)
                                                 .onTapGesture { selectedAnime = anime }
 
                                             Text(anime.title)
@@ -58,7 +55,7 @@ struct WatchlistView: View {
                         if !watchlistModel.completed.isEmpty {
                             Text("Completed")
                                 .font(.title2.bold())
-                                .foregroundColor(.white)
+                                .foregroundColor(Color.aniPrimaryText)
                                 .padding(.horizontal, 8)
 
                             ScrollView(.horizontal, showsIndicators: false) {
@@ -73,7 +70,7 @@ struct WatchlistView: View {
                                                 .onTapGesture { selectedAnime = anime }
 
                                             Text(anime.title)
-                                                .foregroundColor(.white)
+                                                .foregroundColor(Color.aniPrimaryText)
                                                 .font(.caption)
                                                 .frame(width: 110)
                                                 .multilineTextAlignment(.center)
