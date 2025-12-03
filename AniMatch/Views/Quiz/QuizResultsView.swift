@@ -47,13 +47,13 @@ struct QuizResultsView: View {
 
     var body: some View {
         ZStack {
-            LinearGradient(colors: [.purple, .black], startPoint: .top, endPoint: .bottom)
+            Color.aniBackground
                 .ignoresSafeArea()
 
             VStack(alignment: .leading) {
                 Text("Your Recommendations")
                     .font(.title).bold()
-                    .foregroundColor(.white)
+                    .foregroundColor(Color.aniPrimaryText)
                     .padding(.bottom, 16)
 
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -65,13 +65,14 @@ struct QuizResultsView: View {
                                     .scaledToFill()
                                     .frame(width: 110, height: 170)
                                     .cornerRadius(12)
+                                    .shadow(color: Color.aniAccent.opacity(0.3), radius: 6) // optional
                                     .onTapGesture {
                                         selectedAnime = anime
                                         currentStep = 6
                                     }
 
                                 Text(anime.title)
-                                    .foregroundColor(.white)
+                                    .foregroundColor(Color.aniPrimaryText)
                                     .font(.caption)
                                     .frame(width: 110)
                                     .multilineTextAlignment(.center)
@@ -84,15 +85,15 @@ struct QuizResultsView: View {
                 Spacer()
 
                 Button(action: {
-                    quizModel = QuizModel()   // reset all selections
-                    currentStep = 1           // go back to Genres step
+                    quizModel = QuizModel()
+                    currentStep = 1
                 }) {
                     Text("Retake Quiz")
                         .bold()
                         .frame(maxWidth: .infinity)
                         .padding()
-                        .background(Color.white)
-                        .foregroundColor(.purple)
+                        .background(Color.aniAccent)
+                        .foregroundColor(.white)
                         .cornerRadius(12)
                 }
             }

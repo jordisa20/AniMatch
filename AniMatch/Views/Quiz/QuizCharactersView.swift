@@ -19,13 +19,13 @@ struct QuizCharactersView: View {
 
     var body: some View {
         ZStack {
-            LinearGradient(colors: [.purple, .black], startPoint: .top, endPoint: .bottom)
+            Color.aniBackground
                 .ignoresSafeArea()
 
             VStack(alignment: .leading) {
                 Text("Select your favorite character types")
                     .font(.title).bold()
-                    .foregroundColor(.white)
+                    .foregroundColor(Color.aniPrimaryText)
                     .padding(.bottom, 20)
 
                 LazyVGrid(columns: Array(repeating: .init(.flexible(), spacing: 12), count: 2), spacing: 12) {
@@ -35,8 +35,16 @@ struct QuizCharactersView: View {
                         Text(character)
                             .padding()
                             .frame(maxWidth: .infinity)
-                            .background(isSelected ? Color.white : Color.white.opacity(0.2))
-                            .foregroundColor(isSelected ? .purple : .white)
+                            .background(
+                                isSelected
+                                ? Color.aniAccent
+                                : Color.aniBackground.opacity(0.15)
+                            )
+                            .foregroundColor(
+                                isSelected
+                                ? .white
+                                : Color.aniPrimaryText
+                            )
                             .cornerRadius(12)
                             .onTapGesture {
                                 if isSelected {
@@ -58,11 +66,16 @@ struct QuizCharactersView: View {
                         .bold()
                         .frame(maxWidth: .infinity)
                         .padding()
-                        .background(quizModel.selectedCharacters.isEmpty ? Color.gray : Color.white)
-                        .foregroundColor(.purple)
+                        .background(
+                            quizModel.selectedCharacters.isEmpty
+                            ? Color.gray.opacity(0.4)
+                            : Color.aniAccent
+                        )
+                        .foregroundColor(.white)
                         .cornerRadius(12)
                 }
                 .disabled(quizModel.selectedCharacters.isEmpty)
+
             }
             .padding()
         }

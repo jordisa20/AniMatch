@@ -14,14 +14,14 @@ struct QuizSummaryView: View {
 
     var body: some View {
         ZStack {
-            LinearGradient(colors: [.purple, .black], startPoint: .top, endPoint: .bottom)
+            Color.aniBackground
                 .ignoresSafeArea()
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
                     Text("Review your picks")
                         .font(.title).bold()
-                        .foregroundColor(.white)
+                        .foregroundColor(Color.aniPrimaryText)
 
                     summarySection(title: "Genres", items: quizModel.selectedGenres)
                     summarySection(title: "Themes", items: quizModel.selectedThemes)
@@ -36,8 +36,8 @@ struct QuizSummaryView: View {
                             .bold()
                             .frame(maxWidth: .infinity)
                             .padding()
-                            .background(Color.white)
-                            .foregroundColor(.purple)
+                            .background(Color.aniAccent)
+                            .foregroundColor(.white)
                             .cornerRadius(12)
                     }
                     .padding(.top, 10)
@@ -52,15 +52,15 @@ struct QuizSummaryView: View {
         VStack(alignment: .leading, spacing: 10) {
             Text(title)
                 .font(.headline)
-                .foregroundColor(.white)
+                .foregroundColor(Color.aniPrimaryText)
 
             if items.isEmpty {
                 Text("None selected")
-                    .foregroundColor(.white.opacity(0.6))
+                    .foregroundColor(Color.aniSecondaryText)
             } else {
                 ForEach(items, id: \.self) { item in
                     Text("• \(item)")
-                        .foregroundColor(.white)
+                        .foregroundColor(Color.aniPrimaryText)
                 }
             }
         }
