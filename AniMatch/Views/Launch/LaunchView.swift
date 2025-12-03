@@ -10,29 +10,40 @@ import SwiftUI
 struct LaunchView: View {
     var body: some View {
         ZStack {
-            // Background gradient
+            // FIXED GRADIENT FOR BRANDING (unchanged by accent settings)
             LinearGradient(
-                gradient: Gradient(colors: [
-                    Color("GradientTop"),
-                    Color("GradientBottom")
-                ]),
+                colors: [
+                    Color("GradientTop"),      // your original purple
+                    Color("GradientBottom")   // your original deep purple/black
+                ],
                 startPoint: .top,
                 endPoint: .bottom
             )
             .ignoresSafeArea()
 
-            VStack(spacing: 28) {
+            VStack(spacing: 32) {
+
+                // MUCH BIGGER LOGO
                 Image("Logo")
                     .resizable()
                     .scaledToFit()
-                    .frame(width: 180)
-                    .shadow(color: Color("AccentPurple").opacity(0.5), radius: 12, x: 0, y: 6)
+                    .frame(width: 240)                      // was 180 → now 240 for impact
+                    .shadow(
+                        color: Color("AccentPurple").opacity(0.5),
+                        radius: 14,
+                        x: 0,
+                        y: 8
+                    )
+                    .scaleEffect(1.05)
+                    .animation(.spring(response: 0.6, dampingFraction: 0.7), value: 1.0)
 
+
+                // TAGLINE
                 Text("“Let your taste build the perfect watchlist.”")
-                    .font(.headline)
+                    .font(.title3.weight(.semibold))        // slightly larger and bolder
                     .multilineTextAlignment(.center)
-                    .foregroundColor(.white.opacity(0.9))
-                    .padding(.horizontal, 32)
+                    .foregroundColor(.white.opacity(0.92))
+                    .padding(.horizontal, 40)
             }
         }
     }

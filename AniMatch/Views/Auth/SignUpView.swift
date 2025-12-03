@@ -22,42 +22,69 @@ struct SignUpView: View {
     
     var body: some View {
         ZStack {
-            // Background gradient
+            // FIXED GRADIENT — does NOT change with accent or dark mode
             LinearGradient(
-                gradient: Gradient(colors: [
+                colors: [
                     Color("GradientTop"),
                     Color("GradientBottom")
-                ]),
+                ],
                 startPoint: .top,
                 endPoint: .bottom
             )
             .ignoresSafeArea()
-            
+
             VStack(spacing: 18) {
+
+                // Logo
                 Image("Logo")
                     .resizable()
                     .scaledToFit()
-                    .frame(width: 140)
+                    .frame(width: 220)
                     .padding(.bottom, 6)
-                
+
+                // Title
                 Text("AniMatch")
                     .font(.system(size: 28, weight: .bold))
                     .foregroundColor(.white)
                     .padding(.bottom, 8)
-                
-                // INPUTS
+
+                // INPUT FIELDS
                 Group {
                     TextField("Username", text: $username)
+                        .padding()
+                        .background(Color.white.opacity(0.12))
+                        .cornerRadius(10)
+                        .foregroundColor(.white)
+                        .textInputAutocapitalization(.never)
+
                     TextField("Email", text: $email)
+                        .keyboardType(.emailAddress)
+                        .padding()
+                        .background(Color.white.opacity(0.12))
+                        .cornerRadius(10)
+                        .foregroundColor(.white)
+                        .textInputAutocapitalization(.never)
+
                     SecureField("Password", text: $password)
+                        .padding()
+                        .background(Color.white.opacity(0.12))
+                        .cornerRadius(10)
+                        .foregroundColor(.white)
+
                     SecureField("Confirm Password", text: $confirmPassword)
+                        .padding()
+                        .background(Color.white.opacity(0.12))
+                        .cornerRadius(10)
+                        .foregroundColor(.white)
                 }
-                .padding()
-                .background(Color.white.opacity(0.12))
-                .cornerRadius(10)
-                .foregroundColor(.white)
-                .textInputAutocapitalization(.never)
-                
+
+                // ERROR MESSAGE
+                if !signupError.isEmpty {
+                    Text(signupError)
+                        .foregroundColor(.red)
+                        .font(.subheadline)
+                }
+
                 // CREATE ACCOUNT BUTTON
                 Button(action: {
                     if username.isEmpty || email.isEmpty || password.isEmpty || confirmPassword.isEmpty {
@@ -66,14 +93,10 @@ struct SignUpView: View {
                         signupError = "Passwords do not match."
                     } else {
                         signupError = ""
-                        
-                        // Save username for Profile screen
                         storedUsername = username
-                        
                         isLoggedIn = true
                         dismiss()
                     }
-
                 }) {
                     Text("Create Account")
                         .frame(maxWidth: .infinity)
@@ -84,20 +107,13 @@ struct SignUpView: View {
                         .cornerRadius(10)
                 }
                 .padding(.top, 6)
-                
-                if !signupError.isEmpty {
-                    Text(signupError)
-                        .foregroundColor(.red)
-                        .font(.subheadline)
-                        .padding(.top, 4)
-                }
-                
+
                 // LOGIN LINK
                 HStack {
                     Text("Already have an account?")
                         .foregroundColor(.white.opacity(0.8))
                         .font(.subheadline)
-                    
+
                     Button("Login") {
                         dismiss()
                     }
@@ -105,12 +121,12 @@ struct SignUpView: View {
                     .font(.subheadline.bold())
                 }
                 .padding(.top, 2)
-                
             }
             .padding(.horizontal, 32)
         }
     }
 }
+
 
 #Preview {
     SignUpView(isLoggedIn: .constant(false))

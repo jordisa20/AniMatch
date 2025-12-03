@@ -17,12 +17,12 @@ struct LoginView: View {
     
     var body: some View {
         ZStack {
-            // Background gradient
+            // FIXED GRADIENT — does NOT change with accent or theme
             LinearGradient(
-                gradient: Gradient(colors: [
+                colors: [
                     Color("GradientTop"),
                     Color("GradientBottom")
-                ]),
+                ],
                 startPoint: .top,
                 endPoint: .bottom
             )
@@ -32,13 +32,13 @@ struct LoginView: View {
                 Image("Logo")
                     .resizable()
                     .scaledToFit()
-                    .frame(width: 150)
+                    .frame(width: 220)
                     .padding(.bottom, 18)
                 
                 Text("AniMatch")
                     .font(.system(size: 28, weight: .bold))
                     .foregroundColor(.white)
-                
+
                 // Email field
                 TextField("Email", text: $email)
                     .padding()
@@ -46,20 +46,20 @@ struct LoginView: View {
                     .cornerRadius(10)
                     .foregroundColor(.white)
                     .textInputAutocapitalization(.never)
-                
+
                 // Password field
                 SecureField("Password", text: $password)
                     .padding()
                     .background(Color.white.opacity(0.12))
                     .cornerRadius(10)
                     .foregroundColor(.white)
-                
+
                 if !loginError.isEmpty {
                     Text(loginError)
                         .foregroundColor(.red)
                         .font(.subheadline)
                 }
-                
+
                 // Login button
                 Button(action: {
                     if email.isEmpty || password.isEmpty {
@@ -78,13 +78,13 @@ struct LoginView: View {
                         .cornerRadius(10)
                 }
                 .padding(.top, 6)
-                
+
                 // Sign up link
                 HStack {
                     Text("Don't have an account?")
                         .foregroundColor(.white.opacity(0.8))
                         .font(.subheadline)
-                    
+
                     Button("Sign Up") {
                         showSignUp = true
                     }
@@ -97,6 +97,7 @@ struct LoginView: View {
         }
     }
 }
+
 
 #Preview {
     LoginView(
