@@ -22,13 +22,12 @@ struct HomeView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                Color.aniBackground
-                    .ignoresSafeArea()
+                Color.aniBackground.ignoresSafeArea()
 
                 ScrollView(showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: 26) {
-                        
-                        // Start Quiz button
+                    VStack(alignment: .leading, spacing: 24) {   // ← L spacing
+
+                        // Start Quiz Button
                         NavigationLink {
                             QuizView()
                         } label: {
@@ -36,41 +35,43 @@ struct HomeView: View {
                                 .font(.system(size: 20, weight: .bold))
                                 .frame(maxWidth: .infinity)
                                 .padding()
-                                .background(Color.aniAccent)       // accent from color wheel
-                                .foregroundColor(.white)           // always white text on button
+                                .background(Color.aniAccent)
+                                .foregroundColor(.white)
                                 .cornerRadius(12)
                         }
-                        .padding(.top, 12)
+                        .padding(.top, 24)   // ← L top spacing
 
-                        // Section titles
+                        // Recommended Section
                         Text("Recommended For You")
                             .font(.title2.bold())
                             .foregroundColor(Color.aniPrimaryText)
                             .padding(.horizontal, 8)
-                        
+                            .padding(.bottom, 8)   // ← S spacing
+
                         ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: 14) {
+                            HStack(spacing: 14) {   // ← standard card spacing
                                 ForEach(mockHomeAnime) { anime in
                                     Image(anime.image)
                                         .resizable()
                                         .scaledToFill()
                                         .frame(width: 110, height: 170)
                                         .cornerRadius(10)
-                                        .shadow(color: Color.aniAccent.opacity(0.3), radius: 6)   // optional
+                                        .shadow(color: Color.aniAccent.opacity(0.25), radius: 6)
                                         .onTapGesture {
                                             selectedAnime = anime
                                         }
                                 }
                             }
-                            .padding(.horizontal, 8)
+                            .padding(.horizontal, 8) // ← S horizontal
                         }
-                        
-                        // Continue Watching (using mock for now)
+
+                        // Continue Watching Section
                         Text("Continue Watching")
                             .font(.title2.bold())
                             .foregroundColor(Color.aniPrimaryText)
                             .padding(.horizontal, 8)
-                        
+                            .padding(.bottom, 8)
+
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 14) {
                                 ForEach(mockHomeAnime) { anime in
@@ -79,7 +80,7 @@ struct HomeView: View {
                                         .scaledToFill()
                                         .frame(width: 110, height: 170)
                                         .cornerRadius(10)
-                                        .shadow(color: Color.aniAccent.opacity(0.3), radius: 6)   // optional
+                                        .shadow(color: Color.aniAccent.opacity(0.25), radius: 6)
                                         .onTapGesture {
                                             selectedAnime = anime
                                         }
@@ -89,6 +90,7 @@ struct HomeView: View {
                         }
                     }
                     .padding(.horizontal, 16)
+                    .padding(.bottom, 40)   // ← XXL bottom padding
                 }
             }
         }
