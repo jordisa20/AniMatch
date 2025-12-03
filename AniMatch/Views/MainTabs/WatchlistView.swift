@@ -26,10 +26,10 @@ struct WatchlistView: View {
 
                         // WATCHLIST
                         if !watchlistModel.watchlist.isEmpty {
-                            Text("Watchlist")
-                                .font(.title2.bold())
-                                .foregroundColor(.white)
-                                .padding(.horizontal, 8)
+//                            Text("Watchlist")
+//                                .font(.title2.bold())
+//                                .foregroundColor(.white)
+//                                .padding(.horizontal, 8)
                         
                             ScrollView(.horizontal, showsIndicators: false) {
                                 HStack(spacing: 14) {

@@ -15,7 +15,6 @@ struct AniMatchApp: App {
     @StateObject var watchlistModel = WatchlistModel()
 
     @AppStorage("isDarkMode") private var isDarkMode = false
-    @AppStorage("accentColor") private var accentColorName: String = "AccentPurple"
     @AppStorage("accentColorHex") private var accentColorHex: String = "#A273FF"
 
     var body: some Scene {
@@ -33,13 +32,13 @@ struct AniMatchApp: App {
                     AuthRouter(isLoggedIn: $isLoggedIn)
                         .environmentObject(watchlistModel)
                         .preferredColorScheme(isDarkMode ? .dark : .light)
-                        .tintedAccentColor(Color(hex: accentColorHex))   // <- ADD THIS
+                        .tint(Color(hex: accentColorHex))   // use ONLY the hex-based accent
                 }
             }
             .preferredColorScheme(isDarkMode ? .dark : .light)
-            .tint(Color(accentColorName))   // ← accent color now works globally
         }
     }
 }
+
 
 

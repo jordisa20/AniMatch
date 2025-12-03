@@ -35,8 +35,25 @@ extension Color {
     }
 }
 
-extension View {
-    func tintedAccentColor(_ color: Color) -> some View {
-        self.tint(color)
+extension Color {
+    static var aniAccent: Color {
+        let hex = UserDefaults.standard.string(forKey: "accentColorHex") ?? "#A273FF"
+        return Color(hex: hex)
+    }
+
+    static var aniBackground: Color {
+        let isDark = UserDefaults.standard.bool(forKey: "isDarkMode")
+        return isDark ? .black : .white
+    }
+
+    static var aniPrimaryText: Color {
+        let isDark = UserDefaults.standard.bool(forKey: "isDarkMode")
+        return isDark ? .white : .black
+    }
+
+    static var aniSecondaryText: Color {
+        let isDark = UserDefaults.standard.bool(forKey: "isDarkMode")
+        return isDark ? Color.white.opacity(0.7) : Color.black.opacity(0.7)
     }
 }
+
