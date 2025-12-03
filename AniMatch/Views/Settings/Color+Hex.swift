@@ -7,6 +7,9 @@
 
 import SwiftUI
 
+// -------------------------------------------------------
+// MARK: - HEX Support
+// -------------------------------------------------------
 extension Color {
 
     init(hexValue: String) {
@@ -32,13 +35,37 @@ extension Color {
     }
 }
 
+// -------------------------------------------------------
+// MARK: - AniMatch Theme System
+// -------------------------------------------------------
 extension Color {
 
+    // ---------------------------------------------------
+    // MARK: Accent (User Customizable)
+    // Default purple comes from your Figma (#6C4DFF)
+    // ---------------------------------------------------
     static var aniAccent: Color {
-        let hex = UserDefaults.standard.string(forKey: "accentColorHex") ?? "#A273FF"
+        let hex = UserDefaults.standard.string(forKey: "accentColorHex") ?? "#6C4DFF"
         return Color(hexValue: hex)
     }
 
+    // ---------------------------------------------------
+    // MARK: Backgrounds
+    // systemBackground = white (light), black (dark)
+    // secondarySystemBackground = gray (light), dark gray (dark)
+    // ---------------------------------------------------
+    static var aniBackground: Color {
+        Color(UIColor.systemBackground)
+    }
+
+    static var aniCardBackground: Color {
+        Color(UIColor.secondarySystemBackground)
+    }
+
+    // ---------------------------------------------------
+    // MARK: Text
+    // These automatically flip in dark mode
+    // ---------------------------------------------------
     static var aniPrimaryText: Color {
         Color(UIColor.label)
     }
@@ -46,8 +73,5 @@ extension Color {
     static var aniSecondaryText: Color {
         Color(UIColor.secondaryLabel)
     }
-
-    static var aniBackground: Color {
-        Color(UIColor.systemBackground)
-    }
 }
+

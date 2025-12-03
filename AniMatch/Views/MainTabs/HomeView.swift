@@ -10,6 +10,7 @@ import SwiftUI
 struct HomeView: View {
     @State private var selectedAnime: Anime? = nil
     
+    // TEMP MOCK DATA — replace with API later
     let mockHomeAnime: [Anime] = [
         Anime(title: "Attack on Titan", image: "aot", genres: ["Action", "Thriller"],
               synopsis: "Humanity fights to survive against Titans outside the walls."),
@@ -22,70 +23,84 @@ struct HomeView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                Color.aniBackground.ignoresSafeArea()
+                // Light mode: White
+                // Dark mode: Black
+                Color.aniBackground
+                    .ignoresSafeArea()
 
                 ScrollView(showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: 24) {   // ← L spacing
+                    VStack(alignment: .leading, spacing: 28) {
 
-                        // Start Quiz Button
+                        // -------------------------------------
+                        // MARK: Start Quiz Button
+                        // -------------------------------------
                         NavigationLink {
                             QuizView()
                         } label: {
-                            Text("Start New Quiz")
-                                .font(AniFont.buttonPrimary)
-                                .frame(maxWidth: .infinity)
+                            Text("Start Anime Quiz")
+                                .font(.system(size: 18, weight: .semibold))
+                                .frame(maxWidth: .infinity, minHeight: 50)
                                 .foregroundColor(.white)
-                                .buttonStyle(AniButtonStyle(filled: true))
+                                .background(Color.aniAccent)
+                                .cornerRadius(12)
                         }
-                        .padding(.top, 24)   // ← L top spacing
+                        .padding(.top, 8)
 
-                        // Recommended Section
-                        Text("Recommended For You")
-                            .font(AniFont.title2)
-                            .foregroundColor(Color.aniPrimaryText)
-                            .padding(.horizontal, 8)
-                            .padding(.bottom, 8)   // ← S spacing
+                        // -------------------------------------
+                        // MARK: Recommended Section
+                        // -------------------------------------
+                        VStack(alignment: .leading, spacing: 12) {
+                            Text("Recommended For You")
+                                .font(.title3.weight(.semibold))
+                                .foregroundColor(Color.aniPrimaryText)
+                                .padding(.horizontal, 4)
 
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: 14) {   // ← standard card spacing
-                                ForEach(mockHomeAnime) { anime in
-                                    AnimeCard(anime: anime) {
-                                        selectedAnime = anime
+                            ScrollView(.horizontal, showsIndicators: false) {
+                                HStack(spacing: 16) {
+                                    ForEach(mockHomeAnime) { anime in
+                                        AnimeCard(anime: anime) {
+                                            selectedAnime = anime
+                                        }
                                     }
                                 }
+                                .padding(.horizontal, 4)
                             }
-                            .padding(.horizontal, 8) // ← S horizontal
                         }
 
-                        // Continue Watching Section
-                        Text("Continue Watching")
-                            .font(AniFont.title2)
-                            .foregroundColor(Color.aniPrimaryText)
-                            .padding(.horizontal, 8)
-                            .padding(.bottom, 8)
+                        // -------------------------------------
+                        // MARK: Continue Watching Section
+                        // -------------------------------------
+                        VStack(alignment: .leading, spacing: 12) {
+                            Text("Continue Watching")
+                                .font(.title3.weight(.semibold))
+                                .foregroundColor(Color.aniPrimaryText)
+                                .padding(.horizontal, 4)
 
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: 14) {
-                                ForEach(mockHomeAnime) { anime in
-                                    AnimeCard(anime: anime) {
-                                        selectedAnime = anime
+                            ScrollView(.horizontal, showsIndicators: false) {
+                                HStack(spacing: 16) {
+                                    ForEach(mockHomeAnime) { anime in
+                                        AnimeCard(anime: anime) {
+                                            selectedAnime = anime
+                                        }
                                     }
                                 }
+                                .padding(.horizontal, 4)
                             }
-                            .padding(.horizontal, 8)
                         }
                     }
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 40)   // ← XXL bottom padding
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 16)
                 }
             }
-        }
-        .navigationDestination(item: $selectedAnime) { anime in
-            AnimeDetailView(
-                anime: anime,
-                origin: .home,
-                currentStep: .constant(0)
-            )
+            .navigationTitle("AniMatch")
+            .navigationBarTitleDisplayMode(.large)
+            .navigationDestination(item: $selectedAnime) { anime in
+                AnimeDetailView(
+                    anime: anime,
+                    origin: .home,
+                    currentStep: .constant(0)
+                )
+            }
         }
     }
 }
@@ -93,5 +108,3 @@ struct HomeView: View {
 #Preview {
     HomeView()
 }
-
-
