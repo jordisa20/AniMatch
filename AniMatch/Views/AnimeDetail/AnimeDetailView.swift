@@ -25,7 +25,6 @@ struct AnimeDetailView: View {
             
             ScrollView {
                 VStack(spacing: 20) {
-                    
                     // Poster
                     Image(anime.image)
                         .resizable()
@@ -50,27 +49,28 @@ struct AnimeDetailView: View {
                     
                     // Synopsis
                     Text(anime.synopsis)
-                        .foregroundColor(Color.aniSecondaryText)
+                        .foregroundColor(Color.aniPrimaryText)
                         .padding(.horizontal)
                         .font(.body)
                     
                     // Buttons
                     VStack(spacing: 14) {
-                        
                         // WATCHLIST BUTTON
                         Button(action: {
                             watchlistModel.addToWatchlist(anime)
                             addedToWatchlist = true
                         }) {
-                            Text(addedToWatchlist ||
-                                 watchlistModel.watchlist.contains(anime)
-                                 ? "Added to Watchlist ✓"
-                                 : "Add to Watchlist")
-                                .frame(maxWidth: .infinity)
-                                .padding()
-                                .background(Color.aniAccent)
-                                .foregroundColor(.white)
-                                .cornerRadius(12)
+                            Text(
+                                addedToWatchlist ||
+                                watchlistModel.watchlist.contains(anime)
+                                ? "Added to Watchlist ✓"
+                                : "Add to Watchlist"
+                            )
+                            .frame(maxWidth: .infinity)
+                            .padding()
+                            .background(Color.aniAccent)
+                            .foregroundColor(.white)
+                            .cornerRadius(12)
                         }
                         .disabled(addedToWatchlist ||
                                   watchlistModel.watchlist.contains(anime))
@@ -80,15 +80,17 @@ struct AnimeDetailView: View {
                             watchlistModel.markCompleted(anime)
                             markedCompleted = true
                         }) {
-                            Text(markedCompleted ||
-                                 watchlistModel.completed.contains(anime)
-                                 ? "Marked Completed ✓"
-                                 : "Mark as Completed")
-                                .frame(maxWidth: .infinity)
-                                .padding()
-                                .background(Color.aniAccent)
-                                .foregroundColor(.white)
-                                .cornerRadius(12)
+                            Text(
+                                markedCompleted ||
+                                watchlistModel.completed.contains(anime)
+                                ? "Marked Completed ✓"
+                                : "Mark as Completed"
+                            )
+                            .frame(maxWidth: .infinity)
+                            .padding()
+                            .background(Color.aniAccent)
+                            .foregroundColor(.white)
+                            .cornerRadius(12)
                         }
                         .disabled(markedCompleted ||
                                   watchlistModel.completed.contains(anime))
@@ -111,15 +113,14 @@ struct AnimeDetailView: View {
         }
     }
     
-    
     // MARK: - BACK LOGIC
     private func handleBack() {
         switch origin {
         case .quizResults:
-            currentStep = 5    // Return to Quiz Results
+            // When shown from quiz (case 6), just bump step back to results
+            currentStep = 5
         case .home, .watchlist:
-            dismiss()          // Return to Home or Watchlist
+            dismiss()
         }
     }
 }
-

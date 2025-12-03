@@ -65,8 +65,9 @@ struct QuizResultsView: View {
                                     .scaledToFill()
                                     .frame(width: 110, height: 170)
                                     .cornerRadius(12)
-                                    .shadow(color: Color.aniAccent.opacity(0.3), radius: 6) // optional
+                                    .shadow(color: Color.aniAccent.opacity(0.3), radius: 6)
                                     .onTapGesture {
+                                        // Tell QuizView which anime and move to detail step
                                         selectedAnime = anime
                                         currentStep = 6
                                     }
@@ -85,8 +86,8 @@ struct QuizResultsView: View {
                 Spacer()
 
                 Button(action: {
-                    quizModel = QuizModel()
-                    currentStep = 1
+                    quizModel = QuizModel()   // reset all selections
+                    currentStep = 1           // back to genres
                 }) {
                     Text("Retake Quiz")
                         .bold()
