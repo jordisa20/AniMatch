@@ -22,20 +22,13 @@ struct HomeView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                LinearGradient(
-                    gradient: Gradient(colors: [
-                        Color("GradientTop"),
-                        Color("GradientBottom")
-                    ]),
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-                .ignoresSafeArea()
-                
+                Color.aniBackground
+                    .ignoresSafeArea()
+
                 ScrollView(showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 26) {
                         
-                        // Start Quiz
+                        // Start Quiz button
                         NavigationLink {
                             QuizView()
                         } label: {
@@ -43,16 +36,16 @@ struct HomeView: View {
                                 .font(.system(size: 20, weight: .bold))
                                 .frame(maxWidth: .infinity)
                                 .padding()
-                                .background(Color.white.opacity(0.9))
-                                .foregroundColor(Color("AccentPurple"))
+                                .background(Color.aniAccent)       // accent from color wheel
+                                .foregroundColor(.white)           // always white text on button
                                 .cornerRadius(12)
                         }
                         .padding(.top, 12)
-                        
-                        // Recommended For You
+
+                        // Section titles
                         Text("Recommended For You")
                             .font(.title2.bold())
-                            .foregroundColor(.white)
+                            .foregroundColor(Color.aniPrimaryText)
                             .padding(.horizontal, 8)
                         
                         ScrollView(.horizontal, showsIndicators: false) {
@@ -63,6 +56,7 @@ struct HomeView: View {
                                         .scaledToFill()
                                         .frame(width: 110, height: 170)
                                         .cornerRadius(10)
+                                        .shadow(color: Color.aniAccent.opacity(0.3), radius: 6)   // optional
                                         .onTapGesture {
                                             selectedAnime = anime
                                         }
@@ -74,7 +68,7 @@ struct HomeView: View {
                         // Continue Watching (using mock for now)
                         Text("Continue Watching")
                             .font(.title2.bold())
-                            .foregroundColor(.white)
+                            .foregroundColor(Color.aniPrimaryText)
                             .padding(.horizontal, 8)
                         
                         ScrollView(.horizontal, showsIndicators: false) {
@@ -85,6 +79,7 @@ struct HomeView: View {
                                         .scaledToFill()
                                         .frame(width: 110, height: 170)
                                         .cornerRadius(10)
+                                        .shadow(color: Color.aniAccent.opacity(0.3), radius: 6)   // optional
                                         .onTapGesture {
                                             selectedAnime = anime
                                         }

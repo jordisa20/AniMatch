@@ -36,24 +36,23 @@ extension Color {
 }
 
 extension Color {
+    // still uses your stored hex for the accent
     static var aniAccent: Color {
         let hex = UserDefaults.standard.string(forKey: "accentColorHex") ?? "#A273FF"
         return Color(hex: hex)
     }
 
+    // now follows the system color scheme (light/dark)
     static var aniBackground: Color {
-        let isDark = UserDefaults.standard.bool(forKey: "isDarkMode")
-        return isDark ? .black : .white
+        Color(UIColor.systemBackground)
     }
 
     static var aniPrimaryText: Color {
-        let isDark = UserDefaults.standard.bool(forKey: "isDarkMode")
-        return isDark ? .white : .black
+        Color(UIColor.label)
     }
 
     static var aniSecondaryText: Color {
-        let isDark = UserDefaults.standard.bool(forKey: "isDarkMode")
-        return isDark ? Color.white.opacity(0.7) : Color.black.opacity(0.7)
+        Color(UIColor.secondaryLabel)
     }
 }
 
