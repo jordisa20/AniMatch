@@ -10,13 +10,11 @@ import SwiftUI
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @Binding var isLoggedIn: Bool
+    @State private var showLogoutConfirm = false
 
     // GLOBAL SETTINGS (persist across app)
     @AppStorage("isDarkMode") private var isDarkMode = false
     @AppStorage("accentColorHex") private var accentColorHex: String = "#A273FF"
-
-    // Your available accent colors
-    let accentColors = ["AccentPurple", "AccentBlue", "AccentPink"]
 
     var body: some View {
         ZStack {
@@ -69,8 +67,7 @@ struct SettingsView: View {
                     // MARK: - Logout Button
                     // ----------------------------
                     Button(role: .destructive) {
-                        isLoggedIn = false       // logs out globally
-                        dismiss()                // return to login screen
+                        showLogoutConfirm = true
                     } label: {
                         Text("Log Out")
                             .frame(maxWidth: .infinity)
@@ -78,6 +75,15 @@ struct SettingsView: View {
                             .background(Color.red.opacity(0.9))
                             .foregroundColor(.white)
                             .cornerRadius(12)
+                    }
+                    .alert("Log Out?", isPresented: $showLogoutConfirm) {
+                        Button("Cancel", role: .cancel) {}
+
+                        Button("Log Out", role: .destructive) {
+                            isLoggedIn = false   // Immediately returns user to Login
+                        }
+                    } message: {
+                        Text("Are you sure you want to log out?")
                     }
                     .padding(.top, 10)
 

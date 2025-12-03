@@ -105,13 +105,14 @@ struct WatchlistView: View {
             }
             .navigationTitle("Watchlist")
             .foregroundColor(.white)
+            .navigationDestination(item: $selectedAnime) { anime in
+                AnimeDetailView(
+                    anime: anime,
+                    origin: .watchlist,
+                    currentStep: .constant(0)
+                )
+            }
         }
-        .navigationDestination(item: $selectedAnime) { anime in
-            AnimeDetailView(
-                anime: anime,
-                origin: .watchlist,
-                currentStep: .constant(0)
-            )
-        }
+        
     }
 }

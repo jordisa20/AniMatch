@@ -12,18 +12,17 @@ struct AuthRouter: View {
     @State private var showSignUp = false
 
     var body: some View {
-        NavigationStack {
-            if isLoggedIn {
-                MainTabView(isLoggedIn: $isLoggedIn)
-            } else if showSignUp {
-                SignUpView(isLoggedIn: $isLoggedIn)
-            } else {
-                LoginView(isLoggedIn: $isLoggedIn, showSignUp: $showSignUp)
-                    .navigationDestination(isPresented: $showSignUp) {
-                        SignUpView(isLoggedIn: $isLoggedIn)
-                    }
-            }
+        if isLoggedIn {
+            // Only the MAIN APP gets NavigationStack
+            MainTabView(isLoggedIn: $isLoggedIn)
+        } else {
+            // Login & Sign Up should NOT be inside a NavigationStack
+            LoginView(isLoggedIn: $isLoggedIn, showSignUp: $showSignUp)
+                .fullScreenCover(isPresented: $showSignUp) {
+                    SignUpView(isLoggedIn: $isLoggedIn)
+                }
         }
     }
 }
+
 

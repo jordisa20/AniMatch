@@ -82,7 +82,7 @@ struct ProfileView: View {
                             
                             // Settings
                             NavigationLink {
-                                SettingsView(isLoggedIn: .constant(false))   // temporary placeholder
+                                SettingsView(isLoggedIn: $isLoggedIn)
                             } label: {
                                 Text("Settings")
                                     .frame(maxWidth: .infinity)
