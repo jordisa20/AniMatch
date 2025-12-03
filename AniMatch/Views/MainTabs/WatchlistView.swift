@@ -63,10 +63,10 @@ struct WatchlistView: View {
                             VStack(spacing: 12) {
                                 Text("Nothing here yet")
                                     .font(.title2.bold())
-                                    .foregroundColor(.white)
+                                    .foregroundColor(Color.aniPrimaryText)
 
                                 Text("Add anime from the Results or Home screen")
-                                    .foregroundColor(.white.opacity(0.75))
+                                    .foregroundColor(Color.aniSecondaryText)
                                     .font(.callout)
                                     .multilineTextAlignment(.center)
                             }
@@ -78,7 +78,6 @@ struct WatchlistView: View {
                 }
             }
             .navigationTitle("Watchlist")
-            .foregroundColor(.white)
             .navigationDestination(item: $selectedAnime) { anime in
                 AnimeDetailView(
                     anime: anime,

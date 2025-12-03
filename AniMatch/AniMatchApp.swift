@@ -32,7 +32,7 @@ struct AniMatchApp: App {
                     AuthRouter(isLoggedIn: $isLoggedIn)
                         .environmentObject(watchlistModel)
                         .preferredColorScheme(isDarkMode ? .dark : .light)
-                        .tint(Color(hex: accentColorHex))   // use ONLY the hex-based accent
+                        .tint(Color(hexValue: accentColorHex))  // use ONLY the hex-based accent
                 }
             }
             .preferredColorScheme(isDarkMode ? .dark : .light)

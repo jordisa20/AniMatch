@@ -31,21 +31,21 @@ struct SettingsView: View {
 
                         Text("Appearance")
                             .font(.title2.bold())
-                            .foregroundColor(.white)
+                            .foregroundColor(Color.aniPrimaryText)
 
                         Toggle("Dark Mode", isOn: $isDarkMode)
-                            .toggleStyle(SwitchToggleStyle(tint: Color(hex: accentColorHex)))
-                            .foregroundColor(.white)
+                            .toggleStyle(SwitchToggleStyle(tint: Color(hexValue: accentColorHex)))
+                            .foregroundColor(Color.aniPrimaryText)
                             .padding()
-                            .background(Color.white.opacity(0.15))
+                            .background(Color.aniBackground.opacity(0.15))
                             .cornerRadius(12)
 
                         VStack(alignment: .leading, spacing: 10) {
                             Text("Accent Color")
-                                .foregroundColor(.white.opacity(0.8))
+                                .foregroundColor(Color.aniSecondaryText)
 
                             ColorPicker("Select Accent Color", selection: Binding(
-                                get: { Color(hex: accentColorHex) },
+                                get: { Color(hexValue: accentColorHex) },
                                 set: { newValue in
                                     accentColorHex = newValue.toHex()
                                 }
@@ -88,6 +88,5 @@ struct SettingsView: View {
             }
         }
         .navigationTitle("Settings")
-        .foregroundColor(.white)
     }
 }

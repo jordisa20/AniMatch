@@ -31,7 +31,7 @@ struct ProfileView: View {
                                 
                                 Text(initials(from: username))
                                     .font(AniFont.title2)
-                                    .foregroundColor(.white)
+                                    .foregroundColor(Color.aniAccent)
                             }
                             
                             Text(username.isEmpty ? "Guest" : username)
@@ -100,7 +100,6 @@ struct ProfileView: View {
                 }
             }
             .navigationTitle("Profile")
-            .foregroundColor(.white)
         }
     }
     
@@ -121,7 +120,7 @@ struct ProfileView: View {
         VStack(spacing: 6) {
             Text("\(value)")
                 .font(.title2.bold())
-                .foregroundColor(.white)
+                .foregroundColor(Color.aniPrimaryText)
             
             Text(label)
                 .font(AniFont.caption)
