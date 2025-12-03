@@ -11,9 +11,11 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @Binding var isLoggedIn: Bool
 
+    // GLOBAL SETTINGS (persist across app)
     @AppStorage("isDarkMode") private var isDarkMode = false
-    @AppStorage("accentColor") private var accentColorName: String = "AccentPurple"
+    @AppStorage("accentColorHex") private var accentColorHex: String = "#A273FF"
 
+    // Your available accent colors
     let accentColors = ["AccentPurple", "AccentBlue", "AccentPink"]
 
     var body: some View {
@@ -26,9 +28,11 @@ struct SettingsView: View {
             .ignoresSafeArea()
 
             ScrollView {
-                VStack(spacing: 24) {
+                VStack(spacing: 28) {
 
-                    // Appearance
+                    // ----------------------------
+                    // MARK: - Appearance
+                    // ----------------------------
                     VStack(alignment: .leading, spacing: 16) {
 
                         Text("Appearance")
@@ -36,7 +40,7 @@ struct SettingsView: View {
                             .foregroundColor(.white)
 
                         Toggle("Dark Mode", isOn: $isDarkMode)
-                            .toggleStyle(SwitchToggleStyle(tint: Color(accentColorName)))
+                            .toggleStyle(SwitchToggleStyle(tint: Color(hex: accentColorHex)))
                             .foregroundColor(.white)
                             .padding()
                             .background(Color.white.opacity(0.15))
@@ -46,29 +50,27 @@ struct SettingsView: View {
                             Text("Accent Color")
                                 .foregroundColor(.white.opacity(0.8))
 
-                            HStack(spacing: 14) {
-                                ForEach(accentColors, id: \.self) { color in
-                                    Circle()
-                                        .fill(Color(color))
-                                        .frame(width: 34, height: 34)
-                                        .overlay(
-                                            Circle()
-                                                .stroke(Color.white.opacity(accentColorName == color ? 1 : 0), lineWidth: 2)
-                                        )
-                                        .onTapGesture {
-                                            accentColorName = color
-                                        }
+                            ColorPicker("Select Accent Color", selection: Binding(
+                                get: { Color(hex: accentColorHex) },
+                                set: { newValue in
+                                    accentColorHex = newValue.toHex()
                                 }
-                            }
+                            ))
+                            .labelsHidden()
                         }
                         .padding()
                         .background(Color.white.opacity(0.15))
                         .cornerRadius(12)
-                    }
 
+                    } // end appearance section
+
+
+                    // ----------------------------
+                    // MARK: - Logout Button
+                    // ----------------------------
                     Button(role: .destructive) {
-                        isLoggedIn = false
-                        dismiss()
+                        isLoggedIn = false       // logs out globally
+                        dismiss()                // return to login screen
                     } label: {
                         Text("Log Out")
                             .frame(maxWidth: .infinity)
@@ -77,8 +79,9 @@ struct SettingsView: View {
                             .foregroundColor(.white)
                             .cornerRadius(12)
                     }
-                    .padding(.top, 20)
-                }
+                    .padding(.top, 10)
+
+                } // end VStack
                 .padding(24)
             }
         }
