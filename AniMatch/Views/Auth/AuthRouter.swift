@@ -14,7 +14,7 @@ struct AuthRouter: View {
     var body: some View {
         NavigationStack {
             if isLoggedIn {
-                MainTabView()
+                MainTabView(isLoggedIn: $isLoggedIn)
             } else {
                 LoginView(isLoggedIn: $isLoggedIn, showSignUp: $showSignUp)
                     .navigationDestination(isPresented: $showSignUp) {

@@ -18,6 +18,8 @@ struct SignUpView: View {
     @State private var confirmPassword = ""
     @State private var signupError = ""
     
+    @AppStorage("username") private var storedUsername: String = "Guest"
+    
     var body: some View {
         ZStack {
             // Background gradient
@@ -64,9 +66,14 @@ struct SignUpView: View {
                         signupError = "Passwords do not match."
                     } else {
                         signupError = ""
+                        
+                        // Save username for Profile screen
+                        storedUsername = username
+                        
                         isLoggedIn = true
                         dismiss()
                     }
+
                 }) {
                     Text("Create Account")
                         .frame(maxWidth: .infinity)

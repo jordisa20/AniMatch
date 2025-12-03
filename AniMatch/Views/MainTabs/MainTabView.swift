@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct MainTabView: View {
+    @Binding var isLoggedIn: Bool
+
     var body: some View {
         TabView {
             
@@ -22,7 +24,6 @@ struct MainTabView: View {
                     Image(systemName: "questionmark.circle.fill")
                     Text("Quiz")
                 }
-                .id(UUID())
             
             WatchlistView()
                 .tabItem {
@@ -30,17 +31,18 @@ struct MainTabView: View {
                     Text("Watchlist")
                 }
             
-            ProfileView()
+            ProfileView(isLoggedIn: $isLoggedIn)
                 .tabItem {
                     Image(systemName: "person.fill")
                     Text("Profile")
                 }
         }
-        .accentColor(Color("AccentPurple")) // matches Figma
+        .accentColor(Color("AccentPurple"))
         .toolbar(.visible, for: .tabBar)
     }
 }
 
 #Preview {
-    MainTabView()
+    MainTabView(isLoggedIn: .constant(true))
 }
+
