@@ -89,6 +89,7 @@ struct AnimeDetailView: View {
                             )
                             .frame(maxWidth: .infinity)
                             .padding()
+                            .font(AniFont.buttonPrimary)
                             .background(Color.aniAccent)
                             .foregroundColor(.white)
                             .cornerRadius(12)

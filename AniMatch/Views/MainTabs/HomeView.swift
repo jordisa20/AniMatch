@@ -51,15 +51,9 @@ struct HomeView: View {
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 14) {   // ← standard card spacing
                                 ForEach(mockHomeAnime) { anime in
-                                    Image(anime.image)
-                                        .resizable()
-                                        .scaledToFill()
-                                        .frame(width: 110, height: 170)
-                                        .cornerRadius(10)
-                                        .shadow(color: Color.aniAccent.opacity(0.25), radius: 6)
-                                        .onTapGesture {
-                                            selectedAnime = anime
-                                        }
+                                    AnimeCard(anime: anime) {
+                                        selectedAnime = anime
+                                    }
                                 }
                             }
                             .padding(.horizontal, 8) // ← S horizontal
@@ -75,15 +69,9 @@ struct HomeView: View {
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 14) {
                                 ForEach(mockHomeAnime) { anime in
-                                    Image(anime.image)
-                                        .resizable()
-                                        .scaledToFill()
-                                        .frame(width: 110, height: 170)
-                                        .cornerRadius(10)
-                                        .shadow(color: Color.aniAccent.opacity(0.25), radius: 6)
-                                        .onTapGesture {
-                                            selectedAnime = anime
-                                        }
+                                    AnimeCard(anime: anime) {
+                                        selectedAnime = anime
+                                    }
                                 }
                             }
                             .padding(.horizontal, 8)

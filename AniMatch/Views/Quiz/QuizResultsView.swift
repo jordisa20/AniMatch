@@ -59,24 +59,9 @@ struct QuizResultsView: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 14) {
                         ForEach(mockRecommendations) { anime in
-                            VStack {
-                                Image(anime.image)
-                                    .resizable()
-                                    .scaledToFill()
-                                    .frame(width: 110, height: 170)
-                                    .cornerRadius(12)
-                                    .shadow(color: Color.aniAccent.opacity(0.3), radius: 6)
-                                    .onTapGesture {
-                                        // Tell QuizView which anime and move to detail step
-                                        selectedAnime = anime
-                                        currentStep = 6
-                                    }
-
-                                Text(anime.title)
-                                    .foregroundColor(Color.aniPrimaryText)
-                                    .font(AniFont.caption)
-                                    .frame(width: 110)
-                                    .multilineTextAlignment(.center)
+                            AnimeCard(anime: anime) {
+                                selectedAnime = anime
+                                currentStep = 6
                             }
                         }
                     }

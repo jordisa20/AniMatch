@@ -30,20 +30,8 @@ struct WatchlistView: View {
                             ScrollView(.horizontal, showsIndicators: false) {
                                 HStack(spacing: 14) {
                                     ForEach(watchlistModel.watchlist) { anime in
-                                        VStack {
-                                            Image(anime.image)
-                                                .resizable()
-                                                .scaledToFill()
-                                                .frame(width: 110, height: 170)
-                                                .cornerRadius(10)
-                                                .shadow(color: Color.aniAccent.opacity(0.3), radius: 6)
-                                                .onTapGesture { selectedAnime = anime }
-
-                                            Text(anime.title)
-                                                .foregroundColor(.white)
-                                                .font(.caption)
-                                                .frame(width: 110)
-                                                .multilineTextAlignment(.center)
+                                        AnimeCard(anime: anime) {
+                                            selectedAnime = anime
                                         }
                                     }
                                 }
@@ -61,19 +49,8 @@ struct WatchlistView: View {
                             ScrollView(.horizontal, showsIndicators: false) {
                                 HStack(spacing: 14) {
                                     ForEach(watchlistModel.completed) { anime in
-                                        VStack {
-                                            Image(anime.image)
-                                                .resizable()
-                                                .scaledToFill()
-                                                .frame(width: 110, height: 170)
-                                                .cornerRadius(10)
-                                                .onTapGesture { selectedAnime = anime }
-
-                                            Text(anime.title)
-                                                .foregroundColor(Color.aniPrimaryText)
-                                                .font(.caption)
-                                                .frame(width: 110)
-                                                .multilineTextAlignment(.center)
+                                        AnimeCard(anime: anime) {
+                                            selectedAnime = anime
                                         }
                                     }
                                 }
