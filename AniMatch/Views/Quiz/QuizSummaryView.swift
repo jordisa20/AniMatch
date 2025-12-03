@@ -10,49 +10,49 @@ import SwiftUI
 struct QuizSummaryView: View {
     @Binding var quizModel: QuizModel
     @Binding var currentStep: Int
+    
     var onGenerateRecommendations: (() -> Void)?
-
+    
     var body: some View {
         ZStack {
-            Color.aniBackground
-                .ignoresSafeArea()
-
+            Color.aniBackground.ignoresSafeArea()
+            
             ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    Text("Review your picks")
-                        .font(AniFont.title1)
+                VStack(alignment: .leading, spacing: 28) {
+                    
+                    Text("Review Your Picks")
+                        .font(.title.bold())
                         .foregroundColor(Color.aniPrimaryText)
-
-                    summarySection(title: "Genres", items: quizModel.selectedGenres)
-                    summarySection(title: "Themes", items: quizModel.selectedThemes)
-                    summarySection(title: "Characters", items: quizModel.selectedCharacters)
-
-                    Spacer()
-
-                    Button(action: {
+                    
+                    summarySection("Genres", quizModel.selectedGenres)
+                    summarySection("Themes", quizModel.selectedThemes)
+                    summarySection("Characters", quizModel.selectedCharacters)
+                    
+                    Button {
                         onGenerateRecommendations?()
-                    }) {
+                    } label: {
                         Text("Generate Recommendations")
-                            .bold()
-                            .font(AniFont.buttonPrimary)
-                            .frame(maxWidth: .infinity)
+                            .font(.system(size: 18, weight: .semibold))
+                            .frame(maxWidth: .infinity, minHeight: 50)
                             .foregroundColor(.white)
-                            .buttonStyle(AniButtonStyle(filled: true))
+                            .background(Color.aniAccent)
+                            .cornerRadius(12)
                     }
                     .padding(.top, 10)
                 }
-                .padding()
+                .padding(.horizontal, 20)
+                .padding(.top, 20)
             }
         }
     }
-
+    
     @ViewBuilder
-    private func summarySection(title: String, items: [String]) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+    func summarySection(_ title: String, _ items: [String]) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
             Text(title)
-                .font(AniFont.title3)
+                .font(.title3.weight(.semibold))
                 .foregroundColor(Color.aniPrimaryText)
-
+            
             if items.isEmpty {
                 Text("None selected")
                     .foregroundColor(Color.aniSecondaryText)
@@ -64,7 +64,7 @@ struct QuizSummaryView: View {
             }
         }
         .padding()
-        .background(Color.white.opacity(0.15))
+        .background(Color.aniCardBackground)
         .cornerRadius(12)
     }
 }

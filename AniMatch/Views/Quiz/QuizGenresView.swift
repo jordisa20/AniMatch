@@ -10,68 +10,60 @@ import SwiftUI
 struct QuizGenresView: View {
     @Binding var quizModel: QuizModel
     @Binding var currentStep: Int
-
+    
     let genres = [
         "Action", "Adventure", "Comedy", "Drama", "Fantasy",
         "Horror", "Mystery", "Romance", "Sci-Fi", "Slice of Life"
     ]
+    
+    @AppStorage("accentColorHex") private var accentColorHex: String = "#6C4DFF"
 
     var body: some View {
         ZStack {
-            Color.aniBackground
-                .ignoresSafeArea()
-
-            VStack(alignment: .leading) {
+            Color.aniBackground.ignoresSafeArea()
+            
+            VStack(alignment: .leading, spacing: 24) {
+                
                 Text("Select your favorite Genres")
-                    .font(AniFont.title2)
+                    .font(.title2.bold())
                     .foregroundColor(Color.aniPrimaryText)
-                    .padding(.bottom, 20)
-
-                LazyVGrid(columns: Array(repeating: .init(.flexible(), spacing: 12), count: 2), spacing: 12) {
+                
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 2), spacing: 12) {
                     ForEach(genres, id: \.self) { genre in
-                        let isSelected = quizModel.selectedGenres.contains(genre)
-
-                        Text(genre)
-                            .padding()
-                            .font(AniFont.body)
-                            .frame(maxWidth: .infinity)
-                            .background(
-                                isSelected
-                                ? Color.aniAccent
-                                : Color.aniBackground.opacity(0.15)
-                            )
-                            .foregroundColor(
-                                isSelected
-                                ? .white
-                                : Color.aniPrimaryText
-                            )
-                            .cornerRadius(12)
-                            .onTapGesture {
-                                if isSelected {
-                                    quizModel.selectedGenres.removeAll { $0 == genre }
-                                } else {
-                                    quizModel.selectedGenres.append(genre)
-                                }
-                            }
+                        QuizTile(
+                            title: genre,
+                            isSelected: quizModel.selectedGenres.contains(genre)
+                        ) {
+                            toggleSelection(for: genre)
+                        }
                     }
                 }
-                .padding(.bottom, 40)
-
+                
                 Spacer()
-
-                Button(action: {
+                
+                Button {
                     currentStep = 2
-                }) {
+                } label: {
                     Text("Continue")
-                        .bold()
-                        .font(AniFont.buttonPrimary)
-                        .frame(maxWidth: .infinity)
+                        .font(.system(size: 18, weight: .semibold))
+                        .frame(maxWidth: .infinity, minHeight: 50)
                         .foregroundColor(.white)
-                        .buttonStyle(AniButtonStyle(filled: true))
+                        .background(Color.aniAccent)
+                        .cornerRadius(12)
                 }
                 .disabled(quizModel.selectedGenres.isEmpty)
+                .opacity(quizModel.selectedGenres.isEmpty ? 0.5 : 1)
             }
-            .padding()
+            .padding(.horizontal, 20)
+            .padding(.top, 20)
+        }
+    }
+    
+    private func toggleSelection(for genre: String) {
+        if quizModel.selectedGenres.contains(genre) {
+            quizModel.selectedGenres.removeAll { $0 == genre }
+        } else {
+            quizModel.selectedGenres.append(genre)
         }
     }
 }

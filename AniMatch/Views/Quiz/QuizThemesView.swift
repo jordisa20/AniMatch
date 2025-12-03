@@ -10,68 +10,58 @@ import SwiftUI
 struct QuizThemesView: View {
     @Binding var quizModel: QuizModel
     @Binding var currentStep: Int
-
+    
     let themes = [
         "Friendship", "Betrayal", "Revenge", "Redemption", "Adventure",
         "Survival", "Coming of Age", "Hero's Journey", "War", "Comedy"
     ]
-
+    
     var body: some View {
         ZStack {
-            Color.aniBackground
-                .ignoresSafeArea()
-
-            VStack(alignment: .leading) {
+            Color.aniBackground.ignoresSafeArea()
+            
+            VStack(alignment: .leading, spacing: 24) {
+                
                 Text("Select your favorite Themes")
-                    .font(AniFont.title2)
+                    .font(.title2.bold())
                     .foregroundColor(Color.aniPrimaryText)
-                    .padding(.bottom, 20)
-
-                LazyVGrid(columns: Array(repeating: .init(.flexible(), spacing: 12), count: 2), spacing: 12) {
+                
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 2), spacing: 12) {
                     ForEach(themes, id: \.self) { theme in
-                        let isSelected = quizModel.selectedThemes.contains(theme)
-
-                        Text(theme)
-                            .padding()
-                            .font(AniFont.body)
-                            .frame(maxWidth: .infinity)
-                            .background(
-                                isSelected
-                                ? Color.aniAccent
-                                : Color.aniBackground.opacity(0.15)
-                            )
-                            .foregroundColor(
-                                isSelected
-                                ? .white
-                                : Color.aniPrimaryText
-                            )
-                            .cornerRadius(12)
-                            .onTapGesture {
-                                if isSelected {
-                                    quizModel.selectedThemes.removeAll { $0 == theme }
-                                } else {
-                                    quizModel.selectedThemes.append(theme)
-                                }
-                            }
+                        QuizTile(
+                            title: theme,
+                            isSelected: quizModel.selectedThemes.contains(theme)
+                        ) {
+                            toggleSelection(for: theme)
+                        }
                     }
                 }
-                .padding(.bottom, 40)
-
+                
                 Spacer()
-
-                Button(action: {
+                
+                Button {
                     currentStep = 3
-                }) {
+                } label: {
                     Text("Continue")
-                        .bold()
-                        .font(AniFont.buttonPrimary)
-                        .frame(maxWidth: .infinity)
+                        .font(.system(size: 18, weight: .semibold))
+                        .frame(maxWidth: .infinity, minHeight: 50)
                         .foregroundColor(.white)
-                        .buttonStyle(AniButtonStyle(filled: true))
+                        .background(Color.aniAccent)
+                        .cornerRadius(12)
                 }
                 .disabled(quizModel.selectedThemes.isEmpty)
+                .opacity(quizModel.selectedThemes.isEmpty ? 0.5 : 1)
             }
-            .padding()
+            .padding(.horizontal, 20)
+            .padding(.top, 20)
+        }
+    }
+    
+    private func toggleSelection(for theme: String) {
+        if quizModel.selectedThemes.contains(theme) {
+            quizModel.selectedThemes.removeAll { $0 == theme }
+        } else {
+            quizModel.selectedThemes.append(theme)
         }
     }
 }

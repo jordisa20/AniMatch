@@ -9,6 +9,7 @@ import SwiftUI
 
 struct HomeView: View {
     @State private var selectedAnime: Anime? = nil
+    @AppStorage("accentColorHex") private var accentColorHex: String = "#6C4DFF"
     
     // TEMP MOCK DATA — replace with API later
     let mockHomeAnime: [Anime] = [

@@ -10,70 +10,59 @@ import SwiftUI
 struct QuizCharactersView: View {
     @Binding var quizModel: QuizModel
     @Binding var currentStep: Int
-
+    
     let characters = [
         "Stoic MC", "Energetic MC", "Villain MC", "Anti-Hero",
         "Tsundere", "Soft Girl", "Chaotic Friend", "Strategist",
         "Comic Relief", "Protector", "Lone Wolf", "Mentor"
     ]
-
+    
     var body: some View {
         ZStack {
-            Color.aniBackground
-                .ignoresSafeArea()
-
-            VStack(alignment: .leading) {
-                Text("Select your favorite character types")
-                    .font(AniFont.title2)
+            Color.aniBackground.ignoresSafeArea()
+            
+            VStack(alignment: .leading, spacing: 24) {
+                
+                Text("Select your favorite Character Types")
+                    .font(.title2.bold())
                     .foregroundColor(Color.aniPrimaryText)
-                    .padding(.bottom, 20)
-
-                LazyVGrid(columns: Array(repeating: .init(.flexible(), spacing: 12), count: 2), spacing: 12) {
+                
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 2), spacing: 12) {
                     ForEach(characters, id: \.self) { character in
-                        let isSelected = quizModel.selectedCharacters.contains(character)
-
-                        Text(character)
-                            .padding()
-                            .font(AniFont.body)
-                            .frame(maxWidth: .infinity)
-                            .background(
-                                isSelected
-                                ? Color.aniAccent
-                                : Color.aniBackground.opacity(0.15)
-                            )
-                            .foregroundColor(
-                                isSelected
-                                ? .white
-                                : Color.aniPrimaryText
-                            )
-                            .cornerRadius(12)
-                            .onTapGesture {
-                                if isSelected {
-                                    quizModel.selectedCharacters.removeAll { $0 == character }
-                                } else {
-                                    quizModel.selectedCharacters.append(character)
-                                }
-                            }
+                        QuizTile(
+                            title: character,
+                            isSelected: quizModel.selectedCharacters.contains(character)
+                        ) {
+                            toggleSelection(for: character)
+                        }
                     }
                 }
-                .padding(.bottom, 40)
-
+                
                 Spacer()
-
-                Button(action: {
+                
+                Button {
                     currentStep = 4
-                }) {
+                } label: {
                     Text("Continue")
-                        .bold()
-                        .font(AniFont.buttonPrimary)
-                        .frame(maxWidth: .infinity)
+                        .font(.system(size: 18, weight: .semibold))
+                        .frame(maxWidth: .infinity, minHeight: 50)
                         .foregroundColor(.white)
-                        .buttonStyle(AniButtonStyle(filled: true))
+                        .background(Color.aniAccent)
+                        .cornerRadius(12)
                 }
                 .disabled(quizModel.selectedCharacters.isEmpty)
-
+                .opacity(quizModel.selectedCharacters.isEmpty ? 0.5 : 1)
             }
-            .padding()
+            .padding(.horizontal, 20)
+            .padding(.top, 20)
+        }
+    }
+    
+    private func toggleSelection(for character: String) {
+        if quizModel.selectedCharacters.contains(character) {
+            quizModel.selectedCharacters.removeAll { $0 == character }
+        } else {
+            quizModel.selectedCharacters.append(character)
         }
     }
 }
