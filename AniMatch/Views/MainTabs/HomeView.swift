@@ -32,7 +32,7 @@ struct HomeView: View {
                             QuizView()
                         } label: {
                             Text("Start New Quiz")
-                                .font(.system(size: 20, weight: .bold))
+                                .font(AniFont.buttonPrimary)
                                 .frame(maxWidth: .infinity)
                                 .padding()
                                 .background(Color.aniAccent)
@@ -43,7 +43,7 @@ struct HomeView: View {
 
                         // Recommended Section
                         Text("Recommended For You")
-                            .font(.title2.bold())
+                            .font(AniFont.title2)
                             .foregroundColor(Color.aniPrimaryText)
                             .padding(.horizontal, 8)
                             .padding(.bottom, 8)   // ← S spacing
@@ -67,7 +67,7 @@ struct HomeView: View {
 
                         // Continue Watching Section
                         Text("Continue Watching")
-                            .font(.title2.bold())
+                            .font(AniFont.title2)
                             .foregroundColor(Color.aniPrimaryText)
                             .padding(.horizontal, 8)
                             .padding(.bottom, 8)

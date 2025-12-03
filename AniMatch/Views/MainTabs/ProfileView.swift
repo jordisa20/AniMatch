@@ -30,12 +30,12 @@ struct ProfileView: View {
                                     .frame(width: 90, height: 90)
                                 
                                 Text(initials(from: username))
-                                    .font(.system(size: 32, weight: .bold))
+                                    .font(AniFont.title2)
                                     .foregroundColor(.white)
                             }
                             
                             Text(username.isEmpty ? "Guest" : username)
-                                .font(.title2.bold())
+                                .font(AniFont.title1)
                                 .foregroundColor(Color.aniPrimaryText)
                         }
                         .padding(.top, 24)
@@ -71,7 +71,7 @@ struct ProfileView: View {
                                     .padding()
                                     .background(Color.aniAccent)
                                     .foregroundColor(.white)
-                                    .font(.system(size: 18, weight: .semibold))
+                                    .font(AniFont.buttonPrimary)
                                     .cornerRadius(12)
                             }
                             
@@ -84,7 +84,7 @@ struct ProfileView: View {
                                     .padding()
                                     .background(Color.aniBackground.opacity(0.15))
                                     .foregroundColor(Color.aniPrimaryText)
-                                    .font(.system(size: 16, weight: .medium))
+                                    .font(AniFont.buttonPrimary)
                                     .cornerRadius(12)
                                     .overlay(
                                         RoundedRectangle(cornerRadius: 12)
@@ -124,7 +124,7 @@ struct ProfileView: View {
                 .foregroundColor(.white)
             
             Text(label)
-                .font(.caption)
+                .font(AniFont.caption)
                 .foregroundColor(Color.aniSecondaryText)
         }
         .frame(maxWidth: .infinity)

@@ -36,7 +36,7 @@ struct AnimeDetailView: View {
                     
                     // Title
                     Text(anime.title)
-                        .font(.title)
+                        .font(AniFont.title2)
                         .bold()
                         .foregroundColor(Color.aniPrimaryText)
                         .multilineTextAlignment(.center)
@@ -44,15 +44,15 @@ struct AnimeDetailView: View {
                     // Genres
                     Text(anime.genres.joined(separator: " • "))
                         .foregroundColor(Color.aniSecondaryText)
-                        .font(.callout)
+                        .font(AniFont.callout)
                         .multilineTextAlignment(.center)
                     
                     // Synopsis
                     Text(anime.synopsis)
                         .foregroundColor(Color.aniPrimaryText)
                         .padding(.horizontal)
-                        .font(.body)
-                    
+                        .font(AniFont.body)
+
                     // Buttons
                     VStack(spacing: 14) {
                         // WATCHLIST BUTTON
@@ -68,6 +68,7 @@ struct AnimeDetailView: View {
                             )
                             .frame(maxWidth: .infinity)
                             .padding()
+                            .font(AniFont.buttonPrimary)
                             .background(Color.aniAccent)
                             .foregroundColor(.white)
                             .cornerRadius(12)

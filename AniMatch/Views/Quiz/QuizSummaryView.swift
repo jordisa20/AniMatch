@@ -20,7 +20,7 @@ struct QuizSummaryView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
                     Text("Review your picks")
-                        .font(.title).bold()
+                        .font(AniFont.title1)
                         .foregroundColor(Color.aniPrimaryText)
 
                     summarySection(title: "Genres", items: quizModel.selectedGenres)
@@ -34,6 +34,7 @@ struct QuizSummaryView: View {
                     }) {
                         Text("Generate Recommendations")
                             .bold()
+                            .font(AniFont.buttonPrimary)
                             .frame(maxWidth: .infinity)
                             .padding()
                             .background(Color.aniAccent)
@@ -51,7 +52,7 @@ struct QuizSummaryView: View {
     private func summarySection(title: String, items: [String]) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(title)
-                .font(.headline)
+                .font(AniFont.title3)
                 .foregroundColor(Color.aniPrimaryText)
 
             if items.isEmpty {

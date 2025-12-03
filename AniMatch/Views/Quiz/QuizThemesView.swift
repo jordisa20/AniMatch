@@ -23,7 +23,7 @@ struct QuizThemesView: View {
 
             VStack(alignment: .leading) {
                 Text("Select your favorite Themes")
-                    .font(.title).bold()
+                    .font(AniFont.title2)
                     .foregroundColor(Color.aniPrimaryText)
                     .padding(.bottom, 20)
 
@@ -33,6 +33,7 @@ struct QuizThemesView: View {
 
                         Text(theme)
                             .padding()
+                            .font(AniFont.body)
                             .frame(maxWidth: .infinity)
                             .background(
                                 isSelected
@@ -63,6 +64,7 @@ struct QuizThemesView: View {
                 }) {
                     Text("Continue")
                         .bold()
+                        .font(AniFont.buttonPrimary)
                         .frame(maxWidth: .infinity)
                         .padding()
                         .background(

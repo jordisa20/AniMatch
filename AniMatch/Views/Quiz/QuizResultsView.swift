@@ -52,7 +52,7 @@ struct QuizResultsView: View {
 
             VStack(alignment: .leading) {
                 Text("Your Recommendations")
-                    .font(.title).bold()
+                    .font(AniFont.title1)
                     .foregroundColor(Color.aniPrimaryText)
                     .padding(.bottom, 16)
 
@@ -74,7 +74,7 @@ struct QuizResultsView: View {
 
                                 Text(anime.title)
                                     .foregroundColor(Color.aniPrimaryText)
-                                    .font(.caption)
+                                    .font(AniFont.caption)
                                     .frame(width: 110)
                                     .multilineTextAlignment(.center)
                             }
@@ -91,6 +91,7 @@ struct QuizResultsView: View {
                 }) {
                     Text("Retake Quiz")
                         .bold()
+                        .font(AniFont.buttonPrimary)
                         .frame(maxWidth: .infinity)
                         .padding()
                         .background(Color.aniAccent)
