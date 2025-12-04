@@ -10,15 +10,12 @@ import SwiftUI
 struct AnimeDetailView: View {
     let anime: Anime
     let origin: AnimeDetailOrigin
-    
+
     @Binding var currentStep: Int
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject var watchlistModel: WatchlistModel
 
     @AppStorage("accentColorHex") private var accentColorHex = "#6C4DFF"
-
-    @State private var addedToWatchlist = false
-    @State private var markedCompleted = false
 
     var body: some View {
         ScrollView(showsIndicators: false) {
@@ -34,25 +31,29 @@ struct AnimeDetailView: View {
                         .multilineTextAlignment(.center)
                         .foregroundColor(Color.aniPrimaryText)
 
-                    Text(anime.genres.joined(separator: " • "))
-                        .font(.callout)
-                        .foregroundColor(Color.aniSecondaryText)
-                        .multilineTextAlignment(.center)
+                    if let genres = anime.genres {
+                        Text(genres.joined(separator: " • "))
+                            .font(.callout)
+                            .foregroundColor(Color.aniSecondaryText)
+                            .multilineTextAlignment(.center)
+                    }
                 }
                 .padding(.horizontal, 16)
 
                 // SYNOPSIS
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Synopsis")
-                        .font(.headline)
-                        .foregroundColor(Color.aniPrimaryText)
+                if let summary = anime.summary {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Synopsis")
+                            .font(.headline)
+                            .foregroundColor(Color.aniPrimaryText)
 
-                    Text(anime.synopsis)
-                        .font(.body)
-                        .foregroundColor(Color.aniPrimaryText.opacity(0.9))
-                        .fixedSize(horizontal: false, vertical: true)
+                        Text(summary)
+                            .font(.body)
+                            .foregroundColor(Color.aniPrimaryText.opacity(0.9))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(.horizontal, 20)
                 }
-                .padding(.horizontal, 20)
 
                 // BUTTONS
                 VStack(spacing: 14) {
@@ -69,26 +70,71 @@ struct AnimeDetailView: View {
         .toolbar { backButton }
     }
 
-    // MARK: Poster Section
+    // MARK: Poster Section (Updated Universal Loader)
     private var posterSection: some View {
-        Image(anime.image)
-            .resizable()
-            .scaledToFill()
-            .frame(width: 260, height: 360)
-            .clipShape(RoundedRectangle(cornerRadius: 16))
-            .shadow(color: Color.black.opacity(0.25), radius: 12, x: 0, y: 8)
-            .padding(.top, 10)
+        ZStack {
+            animePoster
+        }
+        .frame(width: 260, height: 360)
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .shadow(color: .black.opacity(0.25), radius: 12, x: 0, y: 8)
+        .padding(.top, 10)
     }
 
-    // MARK: Buttons
+    // MARK: - Universal Image Loader (Asset or URL)
+    @ViewBuilder
+    private var animePoster: some View {
+        if anime.imageUrl.hasPrefix("http"),
+           let url = URL(string: anime.imageUrl) {
+
+            AsyncImage(url: url) { phase in
+                switch phase {
+                case .success(let img):
+                    img.resizable().scaledToFill()
+
+                case .failure(_):
+                    posterPlaceholder
+
+                case .empty:
+                    ProgressView()
+
+                @unknown default:
+                    posterPlaceholder
+                }
+            }
+
+        } else if let uiImage = UIImage(named: anime.imageUrl) {
+            Image(uiImage: uiImage)
+                .resizable()
+                .scaledToFill()
+
+        } else {
+            posterPlaceholder
+        }
+    }
+
+    // MARK: Poster Placeholder
+    private var posterPlaceholder: some View {
+        Rectangle()
+            .fill(Color.gray.opacity(0.3))
+            .overlay(
+                Text("No Image")
+                    .foregroundColor(Color.aniSecondaryText)
+            )
+    }
+
+    // MARK: Watchlist Button
     private var watchlistButton: some View {
         Button {
-            watchlistModel.addToWatchlist(anime)
-            addedToWatchlist = true
+            if watchlistModel.watchlist.contains(anime) {
+                watchlistModel.removeFromWatchlist(anime)
+            } else {
+                watchlistModel.addToWatchlist(anime)
+            }
         } label: {
             Text(
-                addedToWatchlist || watchlistModel.watchlist.contains(anime)
-                ? "Added ✓"
+                watchlistModel.watchlist.contains(anime)
+                ? "Remove from Watchlist"
                 : "Add to Watchlist"
             )
             .font(.system(size: 17, weight: .semibold))
@@ -97,17 +143,18 @@ struct AnimeDetailView: View {
             .background(Color.aniAccent)
             .cornerRadius(12)
         }
-        .disabled(addedToWatchlist || watchlistModel.watchlist.contains(anime))
     }
 
+    // MARK: Completed Button
     private var completedButton: some View {
         Button {
-            watchlistModel.markCompleted(anime)
-            markedCompleted = true
+            if !watchlistModel.completed.contains(anime) {
+                watchlistModel.addToCompleted(anime)
+            }
         } label: {
             Text(
-                markedCompleted || watchlistModel.completed.contains(anime)
-                ? "Marked Completed ✓"
+                watchlistModel.completed.contains(anime)
+                ? "Completed ✓"
                 : "Mark as Completed"
             )
             .font(.system(size: 17, weight: .semibold))
@@ -116,7 +163,7 @@ struct AnimeDetailView: View {
             .background(Color.aniAccent)
             .cornerRadius(12)
         }
-        .disabled(markedCompleted || watchlistModel.completed.contains(anime))
+        .disabled(watchlistModel.completed.contains(anime))
     }
 
     // MARK: Back Button
@@ -132,12 +179,16 @@ struct AnimeDetailView: View {
 
     private func handleBack() {
         switch origin {
-        case .quizResults: currentStep = 5
-        case .home, .watchlist: dismiss()
+        case .quizResults:
+            currentStep = 5
+        case .home, .watchlist:
+            dismiss()
         }
     }
 }
 
+
+// MARK: - PREVIEW
 #Preview {
     AnimeDetailView(
         anime: Anime(

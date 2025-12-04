@@ -17,26 +17,16 @@ struct AnimeCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
 
-            // POSTER IMAGE
+            // ---------------------------------------------------
+            // MARK: POSTER (Auto-detects Asset vs URL)
+            // ---------------------------------------------------
             ZStack {
-                if let uiImage = UIImage(named: anime.image) {
-                    Image(uiImage: uiImage)
-                        .resizable()
-                        .scaledToFill()
-                } else {
-                    Rectangle()
-                        .fill(Color.gray.opacity(0.2))
-                        .overlay(
-                            Text("No Image")
-                                .font(.caption)
-                                .foregroundColor(Color.aniSecondaryText)
-                        )
-                }
+                animeImage
             }
             .frame(width: 130, height: 185)
             .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             .shadow(color: Color.black.opacity(0.08), radius: 6, x: 0, y: 3)
-            .scaleEffect(isPressed ? 0.96 : 1.0)                   // tap animation
+            .scaleEffect(isPressed ? 0.96 : 1.0)
             .animation(.spring(response: 0.25, dampingFraction: 0.7), value: isPressed)
             .onTapGesture {
                 isPressed = true
@@ -47,7 +37,9 @@ struct AnimeCard: View {
                 }
             }
 
-            // TITLE
+            // ---------------------------------------------------
+            // MARK: TITLE
+            // ---------------------------------------------------
             Text(anime.title)
                 .font(.system(size: 14, weight: .semibold))
                 .foregroundColor(Color.aniPrimaryText)
@@ -55,9 +47,60 @@ struct AnimeCard: View {
                 .frame(width: 130, alignment: .leading)
         }
     }
+
+    // ---------------------------------------------------
+    // MARK: - UNIVERSAL IMAGE LOADER
+    // ---------------------------------------------------
+    @ViewBuilder
+    private var animeImage: some View {
+        if anime.imageUrl.hasPrefix("http"),
+           let url = URL(string: anime.imageUrl)
+        {
+            // LOAD FROM URL (Firebase Storage/API)
+            AsyncImage(url: url) { phase in
+                switch phase {
+                case .success(let img):
+                    img.resizable().scaledToFill()
+
+                case .failure(_):
+                    placeholder
+
+                case .empty:
+                    ProgressView()
+
+                @unknown default:
+                    placeholder
+                }
+            }
+
+        } else if let uiImage = UIImage(named: anime.imageUrl) {
+            // LOAD FROM ASSETS (Mock data)
+            Image(uiImage: uiImage)
+                .resizable()
+                .scaledToFill()
+
+        } else {
+            placeholder
+        }
+    }
+
+    // ---------------------------------------------------
+    // MARK: - Placeholder when image missing
+    // ---------------------------------------------------
+    private var placeholder: some View {
+        Rectangle()
+            .fill(Color.gray.opacity(0.25))
+            .overlay(
+                Text("No Image")
+                    .font(.caption)
+                    .foregroundColor(Color.aniSecondaryText)
+            )
+    }
 }
 
-// Optional small haptic helper
+// ---------------------------------------------------
+// MARK: Optional haptic helper
+// ---------------------------------------------------
 struct HapticFeedback {
     static func light() {
         UIImpactFeedbackGenerator(style: .light).impactOccurred()

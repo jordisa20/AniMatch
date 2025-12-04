@@ -11,65 +11,66 @@ struct WatchlistView: View {
     @EnvironmentObject var watchlistModel: WatchlistModel
     @State private var selectedAnime: Anime? = nil
 
-    @AppStorage("accentColorHex") private var accentColorHex = "#6C4DFF"
-
     var body: some View {
         NavigationStack {
             ZStack {
                 Color.aniBackground.ignoresSafeArea()
 
                 ScrollView(showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: 32) {
+                    VStack(alignment: .leading, spacing: 28) {
 
-                        // ----------------------------------------------------
-                        // WATCHING SECTION
-                        // ----------------------------------------------------
+                        // -----------------------------------------
+                        // WATCHLIST SECTION
+                        // -----------------------------------------
                         if !watchlistModel.watchlist.isEmpty {
-                            sectionHeader("Watching")
+                            sectionTitle("Watching")
 
-                            VStack(spacing: 16) {
+                            LazyVGrid(columns: gridLayout, spacing: 20) {
                                 ForEach(watchlistModel.watchlist) { anime in
                                     watchlistCard(anime)
                                 }
                             }
+                            .padding(.horizontal, 4)
                         }
 
-                        // ----------------------------------------------------
+                        // -----------------------------------------
                         // COMPLETED SECTION
-                        // ----------------------------------------------------
+                        // -----------------------------------------
                         if !watchlistModel.completed.isEmpty {
-                            sectionHeader("Completed")
+                            sectionTitle("Completed")
 
-                            VStack(spacing: 16) {
+                            LazyVGrid(columns: gridLayout, spacing: 20) {
                                 ForEach(watchlistModel.completed) { anime in
                                     watchlistCard(anime)
                                 }
                             }
+                            .padding(.horizontal, 4)
                         }
 
-                        // ----------------------------------------------------
+                        // -----------------------------------------
                         // EMPTY STATE
-                        // ----------------------------------------------------
-                        if watchlistModel.watchlist.isEmpty && watchlistModel.completed.isEmpty {
+                        // -----------------------------------------
+                        if watchlistModel.watchlist.isEmpty &&
+                           watchlistModel.completed.isEmpty {
+
                             VStack(spacing: 12) {
-                                Text("Nothing here yet")
-                                    .font(.title2.bold())
+                                Text("Your watchlist is empty")
+                                    .font(.title3.weight(.semibold))
                                     .foregroundColor(Color.aniPrimaryText)
 
-                                Text("Add anime from your Home or Quiz results!")
+                                Text("Start adding anime to track your progress!")
                                     .font(.callout)
-                                    .multilineTextAlignment(.center)
                                     .foregroundColor(Color.aniSecondaryText)
                             }
-                            .frame(maxWidth: .infinity)
-                            .padding(.top, 120)
+                            .padding(.top, 80)
                         }
+
+                        Spacer(minLength: 40)
                     }
-                    .padding(.horizontal, 20)
-                    .padding(.bottom, 40)
+                    .padding(.top, 16)
                 }
             }
-            .navigationTitle("My Watchlist")
+            .navigationTitle("Watchlist")
             .navigationDestination(item: $selectedAnime) { anime in
                 AnimeDetailView(
                     anime: anime,
@@ -80,51 +81,87 @@ struct WatchlistView: View {
         }
     }
 
-    // MARK: - Section Header
-    private func sectionHeader(_ text: String) -> some View {
+    // ---------------------------------------------------------
+    // MARK: Grid Layout
+    // ---------------------------------------------------------
+    private var gridLayout: [GridItem] {
+        [GridItem(.flexible()), GridItem(.flexible())]
+    }
+
+    // ---------------------------------------------------------
+    // MARK: Section Title
+    // ---------------------------------------------------------
+    @ViewBuilder
+    private func sectionTitle(_ text: String) -> some View {
         Text(text)
             .font(.title3.bold())
             .foregroundColor(Color.aniPrimaryText)
-            .padding(.bottom, 4)
+            .padding(.horizontal, 4)
     }
 
-    // MARK: - Watchlist Card (Figma accurate)
+    // ---------------------------------------------------------
+    // MARK: Watchlist Card
+    // ---------------------------------------------------------
+    @ViewBuilder
     private func watchlistCard(_ anime: Anime) -> some View {
-        Button {
-            selectedAnime = anime
-        } label: {
-            HStack(spacing: 14) {
-
-                // POSTER
-                Image(anime.image)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: 80, height: 115)
-                    .clipShape(RoundedRectangle(cornerRadius: 10))
-
-                // TITLE + SUBTEXT
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(anime.title)
-                        .font(.headline)
-                        .foregroundColor(Color.aniPrimaryText)
-
-                    Text("Tap to view details")
-                        .font(.caption)
-                        .foregroundColor(Color.aniSecondaryText)
+        VStack(alignment: .leading, spacing: 8) {
+            animeImage(anime)
+                .frame(height: 200)
+                .clipShape(RoundedRectangle(cornerRadius: 14))
+                .onTapGesture {
+                    selectedAnime = anime
                 }
 
-                Spacer()
-
-                // CHEVRON
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundColor(Color.aniSecondaryText)
-            }
-            .padding(14)
-            .background(Color.aniCardBackground)
-            .cornerRadius(16)
-            .shadow(color: Color.black.opacity(0.06), radius: 4, x: 0, y: 2)
+            Text(anime.title)
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundColor(Color.aniPrimaryText)
+                .lineLimit(2)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    // ---------------------------------------------------------
+    // MARK: Image Loader (Assets OR URL)
+    // ---------------------------------------------------------
+    @ViewBuilder
+    private func animeImage(_ anime: Anime) -> some View {
+        if anime.imageUrl.hasPrefix("http"),
+           let url = URL(string: anime.imageUrl) {
+            AsyncImage(url: url) { phase in
+                switch phase {
+                case .success(let img):
+                    img.resizable().scaledToFill()
+
+                case .failure(_):
+                    placeholder
+
+                case .empty:
+                    ProgressView()
+
+                @unknown default:
+                    placeholder
+                }
+            }
+        } else if let uiImage = UIImage(named: anime.imageUrl) {
+            Image(uiImage: uiImage)
+                .resizable()
+                .scaledToFill()
+        } else {
+            placeholder
+        }
+    }
+
+    // ---------------------------------------------------------
+    // MARK: Placeholder Image
+    // ---------------------------------------------------------
+    private var placeholder: some View {
+        Rectangle()
+            .fill(Color.gray.opacity(0.25))
+            .overlay(
+                Text("No Image")
+                    .font(.caption)
+                    .foregroundColor(Color.aniSecondaryText)
+            )
     }
 }
 
