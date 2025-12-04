@@ -26,14 +26,14 @@ struct MainTabView: View {
             }
 
             // ---------------------------------------------------------
-            // QUIZ
+            // SEARCH
             // ---------------------------------------------------------
             NavigationStack {
-                QuizView()
+                SearchView()
             }
             .tabItem {
-                Image(systemName: "questionmark.circle.fill")
-                Text("Quiz")
+                Image(systemName: "magnifyingglass")
+                Text("Search")
             }
 
             // ---------------------------------------------------------
