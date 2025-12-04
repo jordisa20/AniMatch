@@ -6,6 +6,11 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		E61184942EE12246007703ED /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = E61184932EE12246007703ED /* FirebaseAuth */; };
+		E61184962EE12246007703ED /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = E61184952EE12246007703ED /* FirebaseCore */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		E6D9D1872EDC74F6000E3992 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -52,6 +57,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				E61184962EE12246007703ED /* FirebaseCore in Frameworks */,
+				E61184942EE12246007703ED /* FirebaseAuth in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -112,6 +119,8 @@
 			);
 			name = AniMatch;
 			packageProductDependencies = (
+				E61184932EE12246007703ED /* FirebaseAuth */,
+				E61184952EE12246007703ED /* FirebaseCore */,
 			);
 			productName = AniMatch;
 			productReference = E6D9D1792EDC74EE000E3992 /* AniMatch.app */;
@@ -195,6 +204,9 @@
 			);
 			mainGroup = E6D9D1702EDC74EE000E3992;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				E61184922EE12246007703ED /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = E6D9D17A2EDC74EE000E3992 /* Products */;
 			projectDirPath = "";
@@ -562,6 +574,30 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		E61184922EE12246007703ED /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 12.6.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		E61184932EE12246007703ED /* FirebaseAuth */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E61184922EE12246007703ED /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAuth;
+		};
+		E61184952EE12246007703ED /* FirebaseCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E61184922EE12246007703ED /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCore;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = E6D9D1712EDC74EE000E3992 /* Project object */;
 }

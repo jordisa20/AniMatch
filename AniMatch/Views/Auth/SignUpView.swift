@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import FirebaseAuth
 
 struct SignUpView: View {
     @Environment(\.dismiss) private var dismiss
@@ -87,15 +88,28 @@ struct SignUpView: View {
 
                 // CREATE ACCOUNT BUTTON
                 Button(action: {
+                    // basic validation
                     if username.isEmpty || email.isEmpty || password.isEmpty || confirmPassword.isEmpty {
                         signupError = "All fields are required."
                     } else if password != confirmPassword {
                         signupError = "Passwords do not match."
                     } else {
                         signupError = ""
-                        storedUsername = username
-                        isLoggedIn = true
-                        dismiss()
+                        
+                        Auth.auth().createUser(withEmail: email, password: password) { result, error in
+                            if let error = error {
+                                signupError = error.localizedDescription
+                                return
+                            }
+                            
+                            // Optionally update Firebase displayName later via user profile
+                            // For now, store username locally like before:
+                            storedUsername = username
+                            
+                            // Mark as logged in
+                            isLoggedIn = true
+                            dismiss()
+                        }
                     }
                 }) {
                     Text("Create Account")

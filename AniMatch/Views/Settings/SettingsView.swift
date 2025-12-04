@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import FirebaseAuth
 
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
@@ -106,7 +107,12 @@ struct SettingsView: View {
                         Button("Cancel", role: .cancel) {}
 
                         Button("Log Out", role: .destructive) {
-                            isLoggedIn = false
+                            do {
+                                try Auth.auth().signOut()
+                            } catch {
+                                print("Firebase Sign-Out Error:", error.localizedDescription)
+                            }
+                            isLoggedIn = false   // return to login screen
                         }
                     } message: {
                         Text("Are you sure you want to log out?")

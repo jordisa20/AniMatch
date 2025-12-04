@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import FirebaseAuth
 
 struct LoginView: View {
     @Binding var isLoggedIn: Bool
@@ -66,7 +67,14 @@ struct LoginView: View {
                         loginError = "Please enter email and password."
                     } else {
                         loginError = ""
-                        isLoggedIn = true
+                        Auth.auth().signIn(withEmail: email, password: password) { result, error in
+                            if let error = error {
+                                loginError = error.localizedDescription
+                                return
+                            }
+                            // success
+                            isLoggedIn = true
+                        }
                     }
                 }) {
                     Text("Login")

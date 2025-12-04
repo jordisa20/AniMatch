@@ -6,6 +6,8 @@
 //
 
 import SwiftUI
+import FirebaseCore
+import FirebaseAuth   // we’ll use this in init too
 
 @main
 struct AniMatchApp: App {
@@ -16,6 +18,14 @@ struct AniMatchApp: App {
 
     @AppStorage("isDarkMode") private var isDarkMode = false
     @AppStorage("accentColorHex") private var accentColorHex: String = "#A273FF"
+    
+    init() {
+        FirebaseApp.configure()
+        // If a user is already logged in from a previous session, keep them logged in
+        if Auth.auth().currentUser != nil {
+            _isLoggedIn = State(initialValue: true)
+        }
+    }
 
     var body: some Scene {
         WindowGroup {
