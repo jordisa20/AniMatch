@@ -18,11 +18,13 @@ struct MainTabView: View {
                     Text("Home")
                 }
 
-            QuizView()
-                .tabItem {
-                    Image(systemName: "questionmark.circle.fill")
-                    Text("Quiz")
-                }
+            NavigationStack {
+                QuizView()
+            }
+            .tabItem {
+                Image(systemName: "questionmark.circle.fill")
+                Text("Quiz")
+            }
 
             WatchlistView()
                 .tabItem {
