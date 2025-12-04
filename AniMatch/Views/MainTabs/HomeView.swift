@@ -121,15 +121,31 @@ struct HomeView: View {
 
     // MARK: - Load API Data
     private func loadHomeData() async {
+        isLoading = true
+
         do {
-            isLoading = true
-            let result: JikanAnimeResponse = try await JikanService.shared.fetch(.topAnime)
-            recommended = result.data.map { Anime.fromJikan($0) }
-            isLoading = false
+            // 1) Try to use last quiz results
+            if let latest = try await QuizResultStore.shared.fetchLatestQuiz(),
+               !latest.recommendations.isEmpty {
+                recommended = latest.recommendations
+            } else {
+                // 2) Fall back to Jikan top anime
+                let result: JikanAnimeResponse = try await JikanService.shared.fetch(.topAnime)
+                recommended = result.data.map { Anime.fromJikan($0) }
+            }
         } catch {
-            print("Home API Error:", error)
-            isLoading = false
+            print("Home load error:", error)
+
+            // Final fallback — at least try to load from Jikan
+            do {
+                let result: JikanAnimeResponse = try await JikanService.shared.fetch(.topAnime)
+                recommended = result.data.map { Anime.fromJikan($0) }
+            } catch {
+                print("Jikan fallback error:", error)
+            }
         }
+
+        isLoading = false
     }
 }
 

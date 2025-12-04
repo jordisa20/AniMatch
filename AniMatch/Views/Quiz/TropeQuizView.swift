@@ -313,6 +313,13 @@ extension TropeQuizView {
                 .filter { $0.1 > 0 }
 
             let top = ranked.prefix(20).map { $0.0 }
+            
+            // Save quiz + results so Home can show "Recommended For You"
+            QuizResultStore.shared.saveLastQuiz(
+                tropes: selected.map { $0.name },
+                recommendations: top.isEmpty ? Array(mapped.prefix(20)) : top
+            )
+
 
             await MainActor.run {
                 self.recommendations = top.isEmpty ? mapped.prefix(20).map { $0 } : top
