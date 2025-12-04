@@ -9,12 +9,47 @@ import SwiftUI
 
 struct TropeQuizResultsView: View {
     let recommendations: [Anime]
+    let selectedTropes: [String] = []   // optional for later Firebase use
 
     @State private var selectedAnime: Anime? = nil
 
-    // Carousel sizes
+    // Sort state
+    @State private var sortOption: SortOption = .bestMatch
+
     private let cardWidth: CGFloat = 240
     private let cardHeight: CGFloat = 360
+
+    // Enum for sort types
+    enum SortOption: String, CaseIterable, Identifiable {
+        case bestMatch = "Best Match"
+        case popular = "Most Popular"
+        case highestRated = "Highest Rated"
+
+        var id: String { rawValue }
+    }
+
+    // Sorted recommendations based on selected sort
+    private var sortedRecommendations: [Anime] {
+        switch sortOption {
+        case .bestMatch:
+            // Keep the incoming order (your scoring already did this)
+            return recommendations
+        case .popular:
+            // lower popularityRank = more popular
+            return recommendations.sorted {
+                let r1 = $0.popularityRank ?? Int.max
+                let r2 = $1.popularityRank ?? Int.max
+                return r1 < r2
+            }
+        case .highestRated:
+            return recommendations.sorted {
+                let s1 = $0.malScore ?? 0
+                let s2 = $1.malScore ?? 0
+                return s1 > s2
+            }
+        }
+    }
+
 
     var body: some View {
         ZStack {
@@ -48,6 +83,16 @@ struct TropeQuizResultsView: View {
                         }
                         .padding(.horizontal, 20)
                         .padding(.top, 10)
+                        
+                        // Sort toggle
+                        Picker("Sort", selection: $sortOption) {
+                            ForEach(SortOption.allCases) { option in
+                                Text(option.rawValue).tag(option)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                        .padding(.horizontal, 20)
+                        .padding(.top, 4)
 
                         // Carousel
                         carouselSection
@@ -85,7 +130,7 @@ struct TropeQuizResultsView: View {
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 24) {
-                    ForEach(recommendations) { anime in
+                    ForEach(sortedRecommendations) { anime in
                         GeometryReader { cardProxy in
                             let cardFrame = cardProxy.frame(in: .global)
                             let midX = cardFrame.midX

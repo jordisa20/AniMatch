@@ -68,6 +68,7 @@ struct JikanAnimeDetailResponse: Codable {
 }
 
 struct JikanAnime: Codable, Identifiable {
+
     let mal_id: Int
     let title: String
     let synopsis: String?
@@ -75,8 +76,15 @@ struct JikanAnime: Codable, Identifiable {
     let genres: [JikanName]?
 
     // EPISODES
-    let episodes: Int?            // Total episodes from Jikan
-    let episodes_aired: Int?      // For ongoing shows
+    let episodes: Int?
+    let episodes_aired: Int?
+
+    // NEW: Optional fields (appear in /anime/{id}/full)
+    let score: Double?
+    let popularity: Int?
+    let rank: Int?
+    let themes: [JikanName]?
+    let demographics: [JikanName]?
 
     var id: Int { mal_id }
 
@@ -88,6 +96,7 @@ struct JikanAnime: Codable, Identifiable {
         ""
     }
 }
+
 
 struct JikanImages: Codable {
     let jpg: JikanImage

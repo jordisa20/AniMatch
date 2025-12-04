@@ -23,6 +23,8 @@ struct Anime: Identifiable, Codable, Hashable {
     var episodesAired: Int?          // from Jikan
     var currentEpisode: Int?         // USER tracked progress
     var currentSeason: Int?          // optional but nice to have
+    var malScore: Double?            // 0–10 rating from Jikan
+    var popularityRank: Int?         // lower = more popular
     
     // MARK: - Computed progress %
     var progressPercent: Double {
