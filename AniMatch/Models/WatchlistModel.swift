@@ -40,6 +40,10 @@ class WatchlistModel: ObservableObject {
     // ---------------------------------------------------------
     func addToWatchlist(_ anime: Anime) {
         guard let uid = userID else { return }
+        
+        if !watchlist.contains(where: { $0.id == anime.id }) {
+                watchlist.append(anime)
+            }
 
         do {
             let data = try Firestore.Encoder().encode(anime)
@@ -60,6 +64,9 @@ class WatchlistModel: ObservableObject {
     // ---------------------------------------------------------
     func removeFromWatchlist(_ anime: Anime) {
         guard let uid = userID else { return }
+        
+        // ⭐ INSTANT LOCAL UI UPDATE ⭐
+        watchlist.removeAll { $0.id == anime.id }
 
         db.collection("users")
             .document(uid)
@@ -78,24 +85,22 @@ class WatchlistModel: ObservableObject {
     func addToCompleted(_ anime: Anime) {
         guard let uid = userID else { return }
 
-        // Remove from watchlist if it exists
-        if watchlist.contains(anime) {
-            removeFromWatchlist(anime)
+        // Remove from local watchlist instantly
+        watchlist.removeAll { $0.id == anime.id }
+
+        // ⭐ INSTANT LOCAL UI UPDATE ⭐
+        if !completed.contains(where: { $0.id == anime.id }) {
+            var updated = anime
+            if let total = updated.totalEpisodes { updated.currentEpisode = total }
+            completed.append(updated)
         }
 
-        // Add to local completed list (snapshot listener will also update)
-        if !completed.contains(anime) {
-            completed.append(anime)
-        }
-
-        // Save to Firestore
+        // Firestore save
         do {
             var updated = anime
-            // If user finished the show, make sure currentEpisode == totalEpisodes
             if let total = updated.totalEpisodes {
                 updated.currentEpisode = total
             }
-
             let data = try Firestore.Encoder().encode(updated)
 
             db.collection("users")
