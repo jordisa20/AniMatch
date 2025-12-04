@@ -13,6 +13,7 @@ struct SearchView: View {
     @State private var isLoading: Bool = false
     @State private var errorMessage: String? = nil
     @State private var selectedAnime: Anime? = nil
+    @State private var debounceTask: Task<Void, Never>? = nil
     
     var body: some View {
         ZStack {
@@ -28,8 +29,12 @@ struct SearchView: View {
                         .padding(10)
                         .background(Color.aniCardBackground)
                         .cornerRadius(10)
-                        .onSubmit {
-                            Task { await performSearch() }
+                        .onChange(of: query, initial: false) { _, newValue in
+                            debounceTask?.cancel()
+                            debounceTask = Task {
+                                try? await Task.sleep(nanoseconds: 350_000_000) // 0.35s debounce
+                                await performSearch()
+                            }
                         }
                     
                     if !query.isEmpty {
@@ -75,37 +80,23 @@ struct SearchView: View {
                     }
                     .padding(.horizontal, 24)
                     Spacer()
+
                 } else {
-                    // LIST VIEW OF RESULTS
-                    List {
-                        ForEach(results) { anime in
-                            Button {
-                                selectedAnime = anime
-                            } label: {
-                                HStack(spacing: 12) {
-                                    SearchPosterView(imageUrl: anime.imageUrl)
-                                    
-                                    VStack(alignment: .leading, spacing: 4) {
-                                        Text(anime.title)
-                                            .font(.headline)
-                                            .foregroundColor(Color.aniPrimaryText)
-                                        
-                                        if let genres = anime.genres, !genres.isEmpty {
-                                            Text(genres.joined(separator: " • "))
-                                                .font(.caption)
-                                                .foregroundColor(Color.aniSecondaryText)
-                                                .lineLimit(1)
-                                        }
-                                    }
-                                    
-                                    Spacer()
+                    // ⭐ NEW GRID RESULTS ⭐
+                    ScrollView {
+                        LazyVGrid(columns: [
+                            GridItem(.flexible(), spacing: 16),
+                            GridItem(.flexible(), spacing: 16)
+                        ], spacing: 20) {
+                            ForEach(results) { anime in
+                                SearchGridCard(anime: anime) {
+                                    selectedAnime = anime
                                 }
-                                .padding(.vertical, 4)
                             }
-                            .buttonStyle(.plain)
                         }
+                        .padding(.horizontal, 20)
+                        .padding(.top, 8)
                     }
-                    .listStyle(.plain)
                 }
             }
         }
