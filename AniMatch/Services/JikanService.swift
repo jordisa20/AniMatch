@@ -85,3 +85,11 @@ struct JikanImage: Codable {
 struct JikanName: Codable {
     let name: String
 }
+
+// MARK: - Fetch Anime Detail by MAL ID
+extension JikanService {
+    func fetchDetail(for id: Int) async throws -> JikanAnime {
+        let response: JikanAnimeDetailResponse = try await fetch(.anime(id: id))
+        return response.data
+    }
+}

@@ -11,6 +11,10 @@ struct AnimeDetailView: View {
     let anime: Anime
     let origin: AnimeDetailOrigin
 
+    // Loaded from Jikan detail API
+    @State private var detailedAnime: JikanAnime? = nil
+    @State private var isLoadingDetail = true
+
     @Binding var currentStep: Int
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject var watchlistModel: WatchlistModel
@@ -18,59 +22,91 @@ struct AnimeDetailView: View {
     @AppStorage("accentColorHex") private var accentColorHex = "#6C4DFF"
 
     var body: some View {
-        ScrollView(showsIndicators: false) {
-            VStack(spacing: 24) {
+        ZStack {
+            Color.aniBackground.ignoresSafeArea()
 
-                // POSTER IMAGE
-                posterSection
+            if isLoadingDetail {
+                ProgressView("Loading anime details…")
+                    .padding()
+            } else {
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: 24) {
 
-                // TITLE + GENRES
-                VStack(spacing: 6) {
-                    Text(anime.title)
-                        .font(.title.bold())
-                        .multilineTextAlignment(.center)
-                        .foregroundColor(Color.aniPrimaryText)
+                        // POSTER IMAGE
+                        posterSection
 
-                    if let genres = anime.genres {
-                        Text(genres.joined(separator: " • "))
-                            .font(.callout)
-                            .foregroundColor(Color.aniSecondaryText)
-                            .multilineTextAlignment(.center)
+                        // TITLE + GENRES
+                        VStack(spacing: 6) {
+                            Text(detailedAnime?.title ?? anime.title)
+                                .font(.title.bold())
+                                .multilineTextAlignment(.center)
+                                .foregroundColor(Color.aniPrimaryText)
+
+                            let genreList =
+                            detailedAnime?.genres?.map { $0.name }
+                            ?? anime.genres
+                            ?? []
+
+                            if !genreList.isEmpty {
+                                Text(genreList.joined(separator: " • "))
+                                    .font(.callout)
+                                    .foregroundColor(Color.aniSecondaryText)
+                                    .multilineTextAlignment(.center)
+                            }
+                        }
+                        .padding(.horizontal, 16)
+
+                        // SYNOPSIS
+                        if let summary = detailedAnime?.synopsis ?? anime.summary {
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text("Synopsis")
+                                    .font(.headline)
+                                    .foregroundColor(Color.aniPrimaryText)
+
+                                Text(summary)
+                                    .font(.body)
+                                    .foregroundColor(Color.aniPrimaryText.opacity(0.9))
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            .padding(.horizontal, 20)
+                        }
+
+                        // BUTTONS
+                        VStack(spacing: 14) {
+                            watchlistButton
+                            completedButton
+                        }
+                        .padding(.horizontal, 20)
+                        .padding(.bottom, 40)
                     }
+                    .padding(.top, 20)
                 }
-                .padding(.horizontal, 16)
-
-                // SYNOPSIS
-                if let summary = anime.summary {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Synopsis")
-                            .font(.headline)
-                            .foregroundColor(Color.aniPrimaryText)
-
-                        Text(summary)
-                            .font(.body)
-                            .foregroundColor(Color.aniPrimaryText.opacity(0.9))
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .padding(.horizontal, 20)
-                }
-
-                // BUTTONS
-                VStack(spacing: 14) {
-                    watchlistButton
-                    completedButton
-                }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 40)
             }
-            .padding(.top, 20)
         }
-        .background(Color.aniBackground.ignoresSafeArea())
         .navigationBarBackButtonHidden(true)
         .toolbar { backButton }
+        .task {
+            await loadDetail()
+        }
     }
 
-    // MARK: Poster Section (Updated Universal Loader)
+    // MARK: - Load Jikan Detail API
+    private func loadDetail() async {
+        guard let id = Int(anime.id) else {
+            isLoadingDetail = false
+            return
+        }
+
+        do {
+            detailedAnime = try await JikanService.shared.fetchDetail(for: id)
+            isLoadingDetail = false
+        } catch {
+            print("Detail API Error:", error)
+            isLoadingDetail = false
+        }
+    }
+
+    // MARK: Poster Section
     private var posterSection: some View {
         ZStack {
             animePoster
@@ -81,23 +117,20 @@ struct AnimeDetailView: View {
         .padding(.top, 10)
     }
 
-    // MARK: - Universal Image Loader (Asset or URL)
+    // MARK: - Poster Image Loader
     @ViewBuilder
     private var animePoster: some View {
-        if anime.imageUrl.hasPrefix("http"),
-           let url = URL(string: anime.imageUrl) {
+        let posterUrl = detailedAnime?.posterUrl ?? anime.imageUrl
 
+        if let url = URL(string: posterUrl) {
             AsyncImage(url: url) { phase in
                 switch phase {
                 case .success(let img):
                     img.resizable().scaledToFill()
-
                 case .failure(_):
                     posterPlaceholder
-
                 case .empty:
                     ProgressView()
-
                 @unknown default:
                     posterPlaceholder
                 }
@@ -113,7 +146,6 @@ struct AnimeDetailView: View {
         }
     }
 
-    // MARK: Poster Placeholder
     private var posterPlaceholder: some View {
         Rectangle()
             .fill(Color.gray.opacity(0.3))
@@ -187,8 +219,6 @@ struct AnimeDetailView: View {
     }
 }
 
-
-// MARK: - PREVIEW
 #Preview {
     AnimeDetailView(
         anime: Anime(
