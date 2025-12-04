@@ -106,9 +106,15 @@ struct HomeView: View {
         .task {
             do {
                 let result: JikanAnimeResponse = try await JikanService.shared.fetch(.topAnime)
-                print("Loaded:", result.data.prefix(5).map { $0.title })
+
+                let converted = result.data.map { Anime.fromJikan($0) }
+
+                print("Converted Anime Models:")
+                for anime in converted.prefix(5) {
+                    print("\(anime.title) – \(anime.imageUrl)")
+                }
             } catch {
-                print("Jikan Error:", error)
+                print("Error:", error)
             }
         }
     }
