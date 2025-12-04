@@ -70,6 +70,10 @@ struct AnimeDetailView: View {
                             }
                             .padding(.horizontal, 20)
                         }
+                        // MARK: Episode Progress
+                        if let total = detailedAnime?.episodes ?? anime.totalEpisodes {
+                            episodeProgressSection(totalEpisodes: total)
+                        }
 
                         // BUTTONS
                         VStack(spacing: 14) {
@@ -216,6 +220,48 @@ struct AnimeDetailView: View {
         case .home, .watchlist:
             dismiss()
         }
+    }
+    
+    private func updateEpisode(_ episode: Int) {
+        var updated = anime
+        updated.currentEpisode = episode
+        watchlistModel.updateEpisodeProgress(for: updated, episode: episode)
+    }
+
+    // MARK: Episode Progress Section
+    @ViewBuilder
+    private func episodeProgressSection(totalEpisodes: Int) -> some View {
+
+        VStack(alignment: .leading, spacing: 16) {
+
+            Text("Episode Progress")
+                .font(.headline)
+                .foregroundColor(Color.aniPrimaryText)
+
+            ProgressView(
+                value: Double(anime.currentEpisode ?? 0),
+                total: Double(totalEpisodes)
+            )
+            .tint(Color.aniAccent)
+            .padding(.vertical, 4)
+
+            Text("Episode \(anime.currentEpisode ?? 0) of \(totalEpisodes)")
+                .font(.callout)
+                .foregroundColor(Color.aniSecondaryText)
+
+            Stepper(
+                "Update Episode",
+                value: Binding(
+                    get: { anime.currentEpisode ?? 0 },
+                    set: { newValue in
+                        updateEpisode(newValue)
+                    }
+                ),
+                in: 0...totalEpisodes
+            )
+            .padding(.top, 6)
+        }
+        .padding(.horizontal, 20)
     }
 }
 

@@ -70,7 +70,7 @@ class WatchlistModel: ObservableObject {
     // MARK: - ADD TO COMPLETED
     // ---------------------------------------------------------
     func addToCompleted(_ anime: Anime) {
-        guard let uid = userID else { return }
+        guard userID != nil else { return }
 
         // Remove from watchlist if exists
         if watchlist.contains(anime) {
@@ -85,6 +85,25 @@ class WatchlistModel: ObservableObject {
         // Save to Firestore
         save(anime, to: "completed")
     }
+    
+    // ---------------------------------------------------------
+    // MARK: - UPDATE EPISODE PROGRESS
+    // ---------------------------------------------------------
+    func updateEpisodeProgress(for anime: Anime, episode: Int) {
+        guard userID != nil else { return }
+
+        var updatedAnime = anime
+        updatedAnime.currentEpisode = episode
+
+        // Save new version
+        save(updatedAnime, to: "watchlist")
+
+        // Update UI
+        if let index = watchlist.firstIndex(where: { $0.id == anime.id }) {
+            watchlist[index] = updatedAnime
+        }
+    }
+
 
     // ---------------------------------------------------------
     // MARK: - LOAD FROM FIRESTORE
