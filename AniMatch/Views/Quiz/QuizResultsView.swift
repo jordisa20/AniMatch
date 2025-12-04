@@ -11,7 +11,8 @@ struct QuizResultsView: View {
     @Binding var quizModel: QuizModel
     @Binding var currentStep: Int
     @Binding var selectedAnime: Anime?
-    
+
+    // Mock results for now — replace with API later
     let mockRecommendations: [Anime] = [
         Anime(
             title: "Attack on Titan",
@@ -23,41 +24,49 @@ struct QuizResultsView: View {
             title: "Jujutsu Kaisen",
             image: "jjk",
             genres: ["Action", "Supernatural", "Shonen"],
-            synopsis: "Yuji Itadori swallows a cursed object and is thrown into the world of Jujutsu Sorcerers."
+            synopsis: "Yuji Itadori is thrust into the world of curses after swallowing a cursed object."
         ),
         Anime(
             title: "Demon Slayer",
             image: "ds",
             genres: ["Action", "Historical", "Supernatural"],
-            synopsis: "Tanjiro becomes a Demon Slayer after his family is slaughtered and his sister is turned into a demon."
+            synopsis: "Tanjiro trains as a demon slayer after tragedy strikes his family."
         ),
         Anime(
             title: "Tokyo Ghoul",
             image: "tg",
             genres: ["Horror", "Psychological", "Supernatural"],
-            synopsis: "College student Kaneki becomes half-ghoul and must survive in a hostile world."
+            synopsis: "Kaneki struggles with humanity and monstrosity after becoming half-ghoul."
         ),
         Anime(
             title: "Naruto",
             image: "naruto",
             genres: ["Action", "Adventure", "Shonen"],
-            synopsis: "Naruto Uzumaki dreams of becoming Hokage while dealing with a dangerous power inside him."
+            synopsis: "A boy with a dream to become Hokage must overcome powerful enemies."
         )
     ]
 
+    @AppStorage("accentColorHex") private var accentColorHex: String = "#6C4DFF"
+
     var body: some View {
         ZStack {
-            Color.aniBackground
-                .ignoresSafeArea()
+            Color.aniBackground.ignoresSafeArea()
 
-            VStack(alignment: .leading) {
+            VStack(alignment: .leading, spacing: 32) {
+
+                // ---------------------------------------------------------
+                // MARK: Title
+                // ---------------------------------------------------------
                 Text("Your Recommendations")
-                    .font(AniFont.title1)
+                    .font(.title.bold())
                     .foregroundColor(Color.aniPrimaryText)
-                    .padding(.bottom, 16)
+                    .padding(.horizontal, 4)
 
+                // ---------------------------------------------------------
+                // MARK: Anime Carousel
+                // ---------------------------------------------------------
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 14) {
+                    HStack(spacing: 20) {
                         ForEach(mockRecommendations) { anime in
                             AnimeCard(anime: anime) {
                                 selectedAnime = anime
@@ -65,18 +74,39 @@ struct QuizResultsView: View {
                             }
                         }
                     }
+                    .padding(.horizontal, 4)
                 }
-                .padding(.bottom, 40)
 
                 Spacer()
 
-                Button("Retake Quiz") {
+                // ---------------------------------------------------------
+                // MARK: Retake Button
+                // ---------------------------------------------------------
+                Button {
                     quizModel = QuizModel()
                     currentStep = 1
+                } label: {
+                    Text("Retake Quiz")
+                        .font(.system(size: 18, weight: .semibold))
+                        .frame(maxWidth: .infinity, minHeight: 50)
+                        .foregroundColor(.white)
+                        .background(Color.aniAccent)
+                        .cornerRadius(12)
                 }
-                .buttonStyle(AniButtonStyle(filled: true))
+                .padding(.horizontal, 4)
+
             }
-            .padding()
+            .padding(.horizontal, 20)
+            .padding(.top, 20)
         }
     }
 }
+
+#Preview {
+    QuizResultsView(
+        quizModel: .constant(QuizModel()),
+        currentStep: .constant(5),
+        selectedAnime: .constant(nil)
+    )
+}
+

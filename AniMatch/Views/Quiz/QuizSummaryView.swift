@@ -10,27 +10,47 @@ import SwiftUI
 struct QuizSummaryView: View {
     @Binding var quizModel: QuizModel
     @Binding var currentStep: Int
-    
     var onGenerateRecommendations: (() -> Void)?
-    
+
+    // Adaptive layout for chips so they wrap nicely
+    private let chipColumns: [GridItem] = [
+        GridItem(.adaptive(minimum: 90), spacing: 8)
+    ]
+
     var body: some View {
         ZStack {
-            Color.aniBackground.ignoresSafeArea()
-            
-            ScrollView {
+            Color.aniBackground
+                .ignoresSafeArea()
+
+            ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 28) {
-                    
+
+                    // Title
                     Text("Review Your Picks")
                         .font(.title.bold())
                         .foregroundColor(Color.aniPrimaryText)
-                    
-                    summarySection("Genres", quizModel.selectedGenres)
-                    summarySection("Themes", quizModel.selectedThemes)
-                    summarySection("Characters", quizModel.selectedCharacters)
-                    
-                    Button {
+                        .padding(.horizontal, 4)
+
+                    // Sections
+                    summarySection(
+                        title: "Genres",
+                        items: quizModel.selectedGenres
+                    )
+
+                    summarySection(
+                        title: "Themes",
+                        items: quizModel.selectedThemes
+                    )
+
+                    summarySection(
+                        title: "Characters",
+                        items: quizModel.selectedCharacters
+                    )
+
+                    // Generate button
+                    Button(action: {
                         onGenerateRecommendations?()
-                    } label: {
+                    }) {
                         Text("Generate Recommendations")
                             .font(.system(size: 18, weight: .semibold))
                             .frame(maxWidth: .infinity, minHeight: 50)
@@ -42,29 +62,57 @@ struct QuizSummaryView: View {
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 20)
+                .padding(.bottom, 24)
             }
         }
     }
-    
+
+    // MARK: - Section Builder
+
     @ViewBuilder
-    func summarySection(_ title: String, _ items: [String]) -> some View {
+    private func summarySection(title: String, items: [String]) -> some View {
         VStack(alignment: .leading, spacing: 12) {
+
+            // Title ABOVE the card
             Text(title)
-                .font(.title3.weight(.semibold))
+                .font(AniFont.title3)
                 .foregroundColor(Color.aniPrimaryText)
-            
-            if items.isEmpty {
-                Text("None selected")
-                    .foregroundColor(Color.aniSecondaryText)
-            } else {
-                ForEach(items, id: \.self) { item in
-                    Text("• \(item)")
-                        .foregroundColor(Color.aniPrimaryText)
+                .padding(.horizontal, 4)
+
+            // Card WITH chips inside
+            VStack(alignment: .leading, spacing: 8) {
+                if items.isEmpty {
+                    Text("None selected")
+                        .foregroundColor(Color.aniSecondaryText)
+                } else {
+                    LazyVGrid(
+                        columns: chipColumns,
+                        alignment: .leading,
+                        spacing: 8
+                    ) {
+                        ForEach(items, id: \.self) { item in
+                            SummaryChip(text: item)
+                        }
+                    }
                 }
             }
+            .padding(16)
+            .background(Color.aniCardBackground)
+            .cornerRadius(16)
         }
-        .padding()
-        .background(Color.aniCardBackground)
-        .cornerRadius(12)
     }
+}
+
+#Preview {
+    QuizSummaryView(
+        quizModel: .constant(
+            QuizModel(
+                selectedGenres: ["Action", "Comedy", "Fantasy"],
+                selectedThemes: ["Friendship", "Revenge"],
+                selectedCharacters: ["Tsundere", "Soft Girl"]
+            )
+        ),
+        currentStep: .constant(4),
+        onGenerateRecommendations: {}
+    )
 }
