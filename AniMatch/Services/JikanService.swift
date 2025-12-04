@@ -67,6 +67,10 @@ struct JikanAnime: Codable, Identifiable {
     let images: JikanImages?
     let genres: [JikanName]?
 
+    // EPISODES
+    let episodes: Int?            // Total episodes from Jikan
+    let episodes_aired: Int?      // For ongoing shows
+
     var id: Int { mal_id }
 
     var posterUrl: String {

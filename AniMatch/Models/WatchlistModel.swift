@@ -10,33 +10,47 @@ import FirebaseFirestore
 import FirebaseAuth
 
 class WatchlistModel: ObservableObject {
-    @Published var watchlist: [Anime] = []      // "Watching"
-    @Published var completed: [Anime] = []      // "Completed"
+    @Published var watchlist: [Anime] = []
+    @Published var completed: [Anime] = []
 
-    private var db = Firestore.firestore()
+    private let db = Firestore.firestore()
 
     private var userID: String? {
         Auth.auth().currentUser?.uid
     }
 
     // ---------------------------------------------------------
+    // MARK: - SAVE DOCUMENT HELPER
+    // ---------------------------------------------------------
+    private func save(_ anime: Anime, to collection: String) {
+        guard let uid = userID else { return }
+
+        let dict: [String: Any] = [
+            "id": anime.id,
+            "title": anime.title,
+            "imageUrl": anime.imageUrl,
+            "genres": anime.genres ?? [],
+            "summary": anime.summary ?? "",
+
+            // NEW PROGRESS FIELDS
+            "totalEpisodes": anime.totalEpisodes ?? 0,
+            "episodesAired": anime.episodesAired ?? 0,
+            "currentEpisode": anime.currentEpisode ?? 0,
+            "currentSeason": anime.currentSeason ?? 1
+        ]
+
+        db.collection("users")
+            .document(uid)
+            .collection(collection)
+            .document(anime.id)
+            .setData(dict)
+    }
+
+    // ---------------------------------------------------------
     // MARK: - ADD TO WATCHLIST
     // ---------------------------------------------------------
     func addToWatchlist(_ anime: Anime) {
-        guard let uid = userID else { return }
-
-        do {
-            let data = try Firestore.Encoder().encode(anime)
-
-            db.collection("users")
-                .document(uid)
-                .collection("watchlist")
-                .document(anime.id)
-                .setData(data)
-
-        } catch {
-            print("Failed encoding anime for watchlist: \(error)")
-        }
+        save(anime, to: "watchlist")
     }
 
     // ---------------------------------------------------------
@@ -49,82 +63,85 @@ class WatchlistModel: ObservableObject {
             .document(uid)
             .collection("watchlist")
             .document(anime.id)
-            .delete { error in
-                if let error = error {
-                    print("Failed removing from watchlist: \(error)")
-                }
-            }
+            .delete()
     }
 
     // ---------------------------------------------------------
-    // MARK: - ADD TO COMPLETED (NEW)
+    // MARK: - ADD TO COMPLETED
     // ---------------------------------------------------------
     func addToCompleted(_ anime: Anime) {
         guard let uid = userID else { return }
 
-        // Remove from watchlist if it exists
+        // Remove from watchlist if exists
         if watchlist.contains(anime) {
             removeFromWatchlist(anime)
         }
 
-        // Add to local completed list
+        // Add local
         if !completed.contains(anime) {
             completed.append(anime)
         }
 
         // Save to Firestore
-        do {
-            let data = try Firestore.Encoder().encode(anime)
-
-            db.collection("users")
-                .document(uid)
-                .collection("completed")
-                .document(anime.id)
-                .setData(data)
-
-        } catch {
-            print("Failed encoding anime for completed list: \(error)")
-        }
+        save(anime, to: "completed")
     }
 
     // ---------------------------------------------------------
-    // MARK: - LOAD FROM FIRESTORE (REALTIME)
+    // MARK: - LOAD FROM FIRESTORE
     // ---------------------------------------------------------
     func loadFromFirestore() {
         guard let uid = userID else { return }
 
-        // WATCHLIST
+        // WATCHLIST LISTENER
         db.collection("users")
             .document(uid)
             .collection("watchlist")
-            .order(by: "addedAt", descending: false)
             .addSnapshotListener { snapshot, error in
 
-                if let error = error {
-                    print("Error loading watchlist: \(error)")
-                    return
-                }
+                guard let docs = snapshot?.documents else { return }
 
-                self.watchlist = snapshot?.documents.compactMap { doc in
-                    try? doc.data(as: Anime.self)
-                } ?? []
+                self.watchlist = docs.compactMap { doc in
+                    let data = doc.data()
+
+                    return Anime(
+                        id: data["id"] as? String ?? "",
+                        title: data["title"] as? String ?? "",
+                        imageUrl: data["imageUrl"] as? String ?? "",
+                        genres: data["genres"] as? [String],
+                        summary: data["summary"] as? String ?? "",
+
+                        totalEpisodes: data["totalEpisodes"] as? Int,
+                        episodesAired: data["episodesAired"] as? Int,
+                        currentEpisode: data["currentEpisode"] as? Int,
+                        currentSeason: data["currentSeason"] as? Int
+                    )
+                }
             }
 
-        // COMPLETED
+        // COMPLETED LISTENER
         db.collection("users")
             .document(uid)
             .collection("completed")
-            .order(by: "addedAt", descending: false)
             .addSnapshotListener { snapshot, error in
 
-                if let error = error {
-                    print("Error loading completed list: \(error)")
-                    return
-                }
+                guard let docs = snapshot?.documents else { return }
 
-                self.completed = snapshot?.documents.compactMap { doc in
-                    try? doc.data(as: Anime.self)
-                } ?? []
+                self.completed = docs.compactMap { doc in
+                    let data = doc.data()
+
+                    return Anime(
+                        id: data["id"] as? String ?? "",
+                        title: data["title"] as? String ?? "",
+                        imageUrl: data["imageUrl"] as? String ?? "",
+                        genres: data["genres"] as? [String],
+                        summary: data["summary"] as? String ?? "",
+
+                        totalEpisodes: data["totalEpisodes"] as? Int,
+                        episodesAired: data["episodesAired"] as? Int,
+                        currentEpisode: data["currentEpisode"] as? Int,
+                        currentSeason: data["currentSeason"] as? Int
+                    )
+                }
             }
     }
 }

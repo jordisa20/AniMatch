@@ -17,6 +17,19 @@ struct Anime: Identifiable, Codable, Hashable {
     var characters: [String]?
     var summary: String?
     var addedAt: Date = Date()
+    
+    // PROGRESS SYSTEM
+    var totalEpisodes: Int?          // from Jikan
+    var episodesAired: Int?          // from Jikan
+    var currentEpisode: Int?         // USER tracked progress
+    var currentSeason: Int?          // optional but nice to have
+    
+    // MARK: - Computed progress %
+    var progressPercent: Double {
+        guard let total = totalEpisodes, total > 0,
+              let current = currentEpisode else { return 0 }
+        return Double(current) / Double(total)
+    }
 
     // HASH
     func hash(into hasher: inout Hasher) {

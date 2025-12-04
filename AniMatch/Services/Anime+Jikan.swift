@@ -13,9 +13,13 @@ extension Anime {
         return Anime(
             id: String(j.mal_id),
             title: j.title,
-            image: j.posterUrl,
+            imageUrl: j.posterUrl,
             genres: j.genres?.map { $0.name },
-            synopsis: j.synopsis
+            summary: j.synopsis,
+            totalEpisodes: j.episodes,
+            episodesAired: j.episodes_aired,
+            currentEpisode: 0,
+            currentSeason: 1
         )
     }
 }
