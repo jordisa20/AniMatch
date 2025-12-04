@@ -68,10 +68,7 @@ struct HomeView: View {
                             .padding(.top, 8)
                             
                             // RECOMMENDED SECTION
-                            homeSection(
-                                title: "Recommended For You",
-                                animes: recommended
-                            )
+                            recommendedCarouselSection
                             
                             // CONTINUE WATCHING (real data now)
                             if !watchlistModel.continueWatching.isEmpty {
@@ -146,6 +143,33 @@ struct HomeView: View {
         }
 
         isLoading = false
+    }
+    
+    // MARK: - Recommended Carousel using AnimeCarouselCard
+    private var recommendedCarouselSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Recommended For You")
+                .font(.title3.weight(.semibold))
+                .foregroundColor(Color.aniPrimaryText)
+                .padding(.horizontal, 4)
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 18) {
+                    ForEach(recommended) { anime in
+                        AnimeCarouselCard(
+                            anime: anime,
+                            width: 200,     // a little smaller than the Trope screen
+                            height: 300
+                        )
+                        .onTapGesture {
+                            selectedAnime = anime
+                        }
+                    }
+                }
+                .padding(.horizontal, 4)
+                .padding(.vertical, 8)
+            }
+        }
     }
 }
 
