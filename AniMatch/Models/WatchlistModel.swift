@@ -87,6 +87,21 @@ class WatchlistModel: ObservableObject {
     }
     
     // ---------------------------------------------------------
+    // MARK: - CONTINUE WATCHING 
+    // ---------------------------------------------------------
+    var continueWatching: [Anime] {
+        watchlist
+            .filter { anime in
+                if let current = anime.currentEpisode,
+                   let total = anime.totalEpisodes {
+                    return current > 0 && current < total
+                }
+                return false
+            }
+            .sorted { ($0.currentEpisode ?? 0) > ($1.currentEpisode ?? 0) }
+    }
+    
+    // ---------------------------------------------------------
     // MARK: - UPDATE EPISODE PROGRESS
     // ---------------------------------------------------------
     func updateEpisodeProgress(for anime: Anime, episode: Int) {

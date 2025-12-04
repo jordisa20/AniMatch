@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct HomeView: View {
+    @EnvironmentObject var watchlistModel: WatchlistModel
+
     @State private var recommended: [Anime] = []
     @State private var continueWatching: [Anime] = []   // Optional: load from Firebase later
 
@@ -25,7 +27,7 @@ struct HomeView: View {
                 } else {
                     ScrollView(showsIndicators: false) {
                         VStack(alignment: .leading, spacing: 28) {
-
+                            
                             // START QUIZ BUTTON (unchanged)
                             NavigationLink {
                                 QuizView()
@@ -38,18 +40,18 @@ struct HomeView: View {
                                     .cornerRadius(12)
                             }
                             .padding(.top, 8)
-
+                            
                             // RECOMMENDED SECTION
                             homeSection(
                                 title: "Recommended For You",
                                 animes: recommended
                             )
-
-                            // CONTINUE WATCHING (still mock or Firebase)
-                            homeSection(
-                                title: "Continue Watching",
-                                animes: recommended // temporary
-                            )
+                            
+                            // CONTINUE WATCHING (real data now)
+                            if !watchlistModel.continueWatching.isEmpty {
+                                ContinueWatchingSection(animes: watchlistModel.continueWatching)
+                                    .padding(.top, 10)
+                            }
                         }
                         .padding(.horizontal, 20)
                         .padding(.vertical, 16)
