@@ -28,10 +28,10 @@ struct HomeView: View {
                 // Dark mode: Black
                 Color.aniBackground
                     .ignoresSafeArea()
-
+                
                 ScrollView(showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 28) {
-
+                        
                         // -------------------------------------
                         // MARK: Start Quiz Button
                         // -------------------------------------
@@ -46,7 +46,7 @@ struct HomeView: View {
                                 .cornerRadius(12)
                         }
                         .padding(.top, 8)
-
+                        
                         // -------------------------------------
                         // MARK: Recommended Section
                         // -------------------------------------
@@ -55,7 +55,7 @@ struct HomeView: View {
                                 .font(.title3.weight(.semibold))
                                 .foregroundColor(Color.aniPrimaryText)
                                 .padding(.horizontal, 4)
-
+                            
                             ScrollView(.horizontal, showsIndicators: false) {
                                 HStack(spacing: 16) {
                                     ForEach(mockHomeAnime) { anime in
@@ -67,7 +67,7 @@ struct HomeView: View {
                                 .padding(.horizontal, 4)
                             }
                         }
-
+                        
                         // -------------------------------------
                         // MARK: Continue Watching Section
                         // -------------------------------------
@@ -76,7 +76,7 @@ struct HomeView: View {
                                 .font(.title3.weight(.semibold))
                                 .foregroundColor(Color.aniPrimaryText)
                                 .padding(.horizontal, 4)
-
+                            
                             ScrollView(.horizontal, showsIndicators: false) {
                                 HStack(spacing: 16) {
                                     ForEach(mockHomeAnime) { anime in
@@ -103,8 +103,18 @@ struct HomeView: View {
                 )
             }
         }
+        .task {
+            do {
+                let result: JikanAnimeResponse = try await JikanService.shared.fetch(.topAnime)
+                print("Loaded:", result.data.prefix(5).map { $0.title })
+            } catch {
+                print("Jikan Error:", error)
+            }
+        }
     }
 }
+    
+
 
 #Preview {
     HomeView()
