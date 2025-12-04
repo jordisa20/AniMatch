@@ -8,89 +8,52 @@
 import SwiftUI
 
 struct HomeView: View {
+    @State private var recommended: [Anime] = []
+    @State private var continueWatching: [Anime] = []   // Optional: load from Firebase later
+
+    @State private var isLoading = true
     @State private var selectedAnime: Anime? = nil
-    @AppStorage("accentColorHex") private var accentColorHex: String = "#6C4DFF"
-    
-    // TEMP MOCK DATA — replace with API later
-    let mockHomeAnime: [Anime] = [
-        Anime(title: "Attack on Titan", image: "aot", genres: ["Action", "Thriller"],
-              synopsis: "Humanity fights to survive against Titans outside the walls."),
-        Anime(title: "Jujutsu Kaisen", image: "jjk", genres: ["Action", "Supernatural"],
-              synopsis: "Yuji Itadori enters the world of curses and sorcery."),
-        Anime(title: "Demon Slayer", image: "ds", genres: ["Action"],
-              synopsis: "Tanjiro becomes a demon slayer to cure his sister.")
-    ]
-    
+
     var body: some View {
         NavigationStack {
             ZStack {
-                // Light mode: White
-                // Dark mode: Black
-                Color.aniBackground
-                    .ignoresSafeArea()
-                
-                ScrollView(showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: 28) {
-                        
-                        // -------------------------------------
-                        // MARK: Start Quiz Button
-                        // -------------------------------------
-                        NavigationLink {
-                            QuizView()
-                        } label: {
-                            Text("Start Anime Quiz")
-                                .font(.system(size: 18, weight: .semibold))
-                                .frame(maxWidth: .infinity, minHeight: 50)
-                                .foregroundColor(.white)
-                                .background(Color.aniAccent)
-                                .cornerRadius(12)
-                        }
-                        .padding(.top, 8)
-                        
-                        // -------------------------------------
-                        // MARK: Recommended Section
-                        // -------------------------------------
-                        VStack(alignment: .leading, spacing: 12) {
-                            Text("Recommended For You")
-                                .font(.title3.weight(.semibold))
-                                .foregroundColor(Color.aniPrimaryText)
-                                .padding(.horizontal, 4)
-                            
-                            ScrollView(.horizontal, showsIndicators: false) {
-                                HStack(spacing: 16) {
-                                    ForEach(mockHomeAnime) { anime in
-                                        AnimeCard(anime: anime) {
-                                            selectedAnime = anime
-                                        }
-                                    }
-                                }
-                                .padding(.horizontal, 4)
+                Color.aniBackground.ignoresSafeArea()
+
+                if isLoading {
+                    ProgressView("Loading recommendations…")
+                        .foregroundColor(Color.aniPrimaryText)
+                } else {
+                    ScrollView(showsIndicators: false) {
+                        VStack(alignment: .leading, spacing: 28) {
+
+                            // START QUIZ BUTTON (unchanged)
+                            NavigationLink {
+                                QuizView()
+                            } label: {
+                                Text("Start Anime Quiz")
+                                    .font(.system(size: 18, weight: .semibold))
+                                    .frame(maxWidth: .infinity, minHeight: 50)
+                                    .foregroundColor(.white)
+                                    .background(Color.aniAccent)
+                                    .cornerRadius(12)
                             }
+                            .padding(.top, 8)
+
+                            // RECOMMENDED SECTION
+                            homeSection(
+                                title: "Recommended For You",
+                                animes: recommended
+                            )
+
+                            // CONTINUE WATCHING (still mock or Firebase)
+                            homeSection(
+                                title: "Continue Watching",
+                                animes: recommended // temporary
+                            )
                         }
-                        
-                        // -------------------------------------
-                        // MARK: Continue Watching Section
-                        // -------------------------------------
-                        VStack(alignment: .leading, spacing: 12) {
-                            Text("Continue Watching")
-                                .font(.title3.weight(.semibold))
-                                .foregroundColor(Color.aniPrimaryText)
-                                .padding(.horizontal, 4)
-                            
-                            ScrollView(.horizontal, showsIndicators: false) {
-                                HStack(spacing: 16) {
-                                    ForEach(mockHomeAnime) { anime in
-                                        AnimeCard(anime: anime) {
-                                            selectedAnime = anime
-                                        }
-                                    }
-                                }
-                                .padding(.horizontal, 4)
-                            }
-                        }
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 16)
                     }
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 16)
                 }
             }
             .navigationTitle("AniMatch")
@@ -102,25 +65,45 @@ struct HomeView: View {
                     currentStep: .constant(0)
                 )
             }
-        }
-        .task {
-            do {
-                let result: JikanAnimeResponse = try await JikanService.shared.fetch(.topAnime)
-
-                let converted = result.data.map { Anime.fromJikan($0) }
-
-                print("Converted Anime Models:")
-                for anime in converted.prefix(5) {
-                    print("\(anime.title) – \(anime.imageUrl)")
-                }
-            } catch {
-                print("Error:", error)
+            .task {
+                await loadHomeData()
             }
         }
     }
-}
-    
 
+    // MARK: - Home Section Component
+    private func homeSection(title: String, animes: [Anime]) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(title)
+                .font(.title3.weight(.semibold))
+                .foregroundColor(Color.aniPrimaryText)
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 16) {
+                    ForEach(animes) { anime in
+                        AnimeCard(anime: anime) {
+                            selectedAnime = anime
+                        }
+                    }
+                }
+                .padding(.horizontal, 4)
+            }
+        }
+    }
+
+    // MARK: - Load API Data
+    private func loadHomeData() async {
+        do {
+            isLoading = true
+            let result: JikanAnimeResponse = try await JikanService.shared.fetch(.topAnime)
+            recommended = result.data.map { Anime.fromJikan($0) }
+            isLoading = false
+        } catch {
+            print("Home API Error:", error)
+            isLoading = false
+        }
+    }
+}
 
 #Preview {
     HomeView()
