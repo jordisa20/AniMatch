@@ -7,6 +7,7 @@
 
 import SwiftUI
 import FirebaseAuth
+import FirebaseFirestore
 
 struct LoginView: View {
     @Binding var isLoggedIn: Bool
@@ -15,6 +16,10 @@ struct LoginView: View {
     @State private var email = ""
     @State private var password = ""
     @State private var loginError = ""
+    
+    @AppStorage("username") private var storedUsername: String = "Guest"
+    
+    let db = Firestore.firestore()
     
     var body: some View {
         ZStack {
@@ -61,19 +66,43 @@ struct LoginView: View {
                         .font(.subheadline)
                 }
 
-                // Login button
+                // LOGIN BUTTON
                 Button(action: {
                     if email.isEmpty || password.isEmpty {
                         loginError = "Please enter email and password."
                     } else {
                         loginError = ""
+
                         Auth.auth().signIn(withEmail: email, password: password) { result, error in
                             if let error = error {
                                 loginError = error.localizedDescription
                                 return
                             }
-                            // success
-                            isLoggedIn = true
+
+                            guard let user = result?.user else {
+                                loginError = "Unexpected error logging in."
+                                return
+                            }
+
+                            // Fetch Firestore username
+                            db.collection("users").document(user.uid).getDocument { snapshot, error in
+
+                                if let error = error {
+                                    loginError = "Failed loading user profile: \(error.localizedDescription)"
+                                    return
+                                }
+
+                                if let data = snapshot?.data(),
+                                   let savedUsername = data["username"] as? String {
+
+                                    storedUsername = savedUsername
+
+                                } else {
+                                    storedUsername = email.components(separatedBy: "@").first ?? "User"
+                                }
+
+                                isLoggedIn = true
+                            }
                         }
                     }
                 }) {

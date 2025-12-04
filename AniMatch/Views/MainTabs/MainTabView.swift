@@ -9,15 +9,25 @@ import SwiftUI
 
 struct MainTabView: View {
     @Binding var isLoggedIn: Bool
+    @EnvironmentObject var watchlistModel: WatchlistModel   // ← REQUIRED for loadFromFirestore()
 
     var body: some View {
         TabView {
-            HomeView()
-                .tabItem {
-                    Image(systemName: "house.fill")
-                    Text("Home")
-                }
 
+            // ---------------------------------------------------------
+            // HOME
+            // ---------------------------------------------------------
+            NavigationStack {
+                HomeView()
+            }
+            .tabItem {
+                Image(systemName: "house.fill")
+                Text("Home")
+            }
+
+            // ---------------------------------------------------------
+            // QUIZ
+            // ---------------------------------------------------------
             NavigationStack {
                 QuizView()
             }
@@ -26,25 +36,40 @@ struct MainTabView: View {
                 Text("Quiz")
             }
 
-            WatchlistView()
-                .tabItem {
-                    Image(systemName: "bookmark.fill")
-                    Text("Watchlist")
-                }
+            // ---------------------------------------------------------
+            // WATCHLIST
+            // ---------------------------------------------------------
+            NavigationStack {
+                WatchlistView()
+            }
+            .tabItem {
+                Image(systemName: "bookmark.fill")
+                Text("Watchlist")
+            }
 
-            ProfileView(isLoggedIn: $isLoggedIn)
-                .tabItem {
-                    Image(systemName: "person.fill")
-                    Text("Profile")
-                }
+            // ---------------------------------------------------------
+            // PROFILE
+            // ---------------------------------------------------------
+            NavigationStack {
+                ProfileView(isLoggedIn: $isLoggedIn)
+            }
+            .tabItem {
+                Image(systemName: "person.fill")
+                Text("Profile")
+            }
         }
-        // Let the app-wide tint (from AniMatchApp) control accent color
         .toolbar(.visible, for: .tabBar)
+        .onAppear {
+            // Load user’s watchlist + completed data when main app loads
+            watchlistModel.loadFromFirestore()
+        }
     }
 }
 
-
+// ---------------------------------------------------------
+// MARK: - PREVIEW
+// ---------------------------------------------------------
 #Preview {
     MainTabView(isLoggedIn: .constant(true))
+        .environmentObject(WatchlistModel())
 }
-

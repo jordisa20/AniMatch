@@ -7,6 +7,7 @@
 
 import SwiftUI
 import FirebaseAuth
+import FirebaseFirestore
 
 struct SignUpView: View {
     @Environment(\.dismiss) private var dismiss
@@ -18,6 +19,8 @@ struct SignUpView: View {
     @State private var password = ""
     @State private var confirmPassword = ""
     @State private var signupError = ""
+    
+    let db = Firestore.firestore()
     
     @AppStorage("username") private var storedUsername: String = "Guest"
     
@@ -88,27 +91,45 @@ struct SignUpView: View {
 
                 // CREATE ACCOUNT BUTTON
                 Button(action: {
-                    // basic validation
                     if username.isEmpty || email.isEmpty || password.isEmpty || confirmPassword.isEmpty {
                         signupError = "All fields are required."
                     } else if password != confirmPassword {
                         signupError = "Passwords do not match."
                     } else {
                         signupError = ""
-                        
+
+                        // 1️⃣ Create Firebase Auth user
                         Auth.auth().createUser(withEmail: email, password: password) { result, error in
                             if let error = error {
                                 signupError = error.localizedDescription
                                 return
                             }
-                            
-                            // Optionally update Firebase displayName later via user profile
-                            // For now, store username locally like before:
-                            storedUsername = username
-                            
-                            // Mark as logged in
-                            isLoggedIn = true
-                            dismiss()
+
+                            guard let user = result?.user else {
+                                signupError = "Unexpected error creating account."
+                                return
+                            }
+
+                            // 2️⃣ Save username in Firestore under users/{uid}
+                            let userData: [String: Any] = [
+                                "username": username,
+                                "email": email,
+                                "createdAt": FieldValue.serverTimestamp()
+                            ]
+
+                            db.collection("users").document(user.uid).setData(userData) { error in
+                                if let error = error {
+                                    signupError = "Failed writing user profile: \(error.localizedDescription)"
+                                    return
+                                }
+
+                                // 3️⃣ Store username locally for use in ProfileView, etc
+                                storedUsername = username
+
+                                // 4️⃣ Mark user as logged in
+                                isLoggedIn = true
+                                dismiss()
+                            }
                         }
                     }
                 }) {
