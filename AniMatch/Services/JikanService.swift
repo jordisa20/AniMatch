@@ -70,7 +70,11 @@ struct JikanAnime: Codable, Identifiable {
     var id: Int { mal_id }
 
     var posterUrl: String {
-        images?.jpg.image_url ?? ""
+        images?.jpg.maximum_image_url ??
+        images?.jpg.large_image_url ??
+        images?.jpg.small_image_url ??
+        images?.jpg.image_url ??
+        ""
     }
 }
 
@@ -79,7 +83,10 @@ struct JikanImages: Codable {
 }
 
 struct JikanImage: Codable {
-    let image_url: String
+    let image_url: String            // low res
+    let small_image_url: String?     // small
+    let large_image_url: String?     // high res
+    let maximum_image_url: String?   // highest res
 }
 
 struct JikanName: Codable {
