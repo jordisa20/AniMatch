@@ -12,103 +12,98 @@ struct ProfileView: View {
     
     @EnvironmentObject var watchlistModel: WatchlistModel
     @AppStorage("username") private var username: String = "Guest"
+    @AppStorage("accentColorHex") private var accentColorHex = "#6C4DFF"
     
     var body: some View {
         NavigationStack {
             ZStack {
-                Color.aniBackground
-                    .ignoresSafeArea()
+                Color.aniBackground.ignoresSafeArea()
                 
                 ScrollView(showsIndicators: false) {
-                    VStack(spacing: 28) {
+                    VStack(spacing: 32) {
                         
-                        // Avatar circle + username
+                        // ---------------------------------------------------
+                        // LOGO AT TOP
+                        // ---------------------------------------------------
+                        Image("Logo")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 100)
+                            .padding(.top, 8)
+                        
+                        // ---------------------------------------------------
+                        // LARGE AVATAR + USERNAME
+                        // ---------------------------------------------------
                         VStack(spacing: 12) {
-                            ZStack {
-                                Circle()
-                                    .fill(Color.white.opacity(0.15))
-                                    .frame(width: 90, height: 90)
-                                
-                                Text(initials(from: username))
-                                    .font(AniFont.title2)
-                                    .foregroundColor(Color.aniAccent)
-                            }
+                            Circle()
+                                .fill(Color.aniCardBackground)
+                                .frame(width: 110, height: 110)
+                                .overlay(
+                                    Text(initials(from: username))
+                                        .font(.system(size: 32, weight: .semibold))
+                                        .foregroundColor(Color.aniAccent)
+                                )
                             
                             Text(username.isEmpty ? "Guest" : username)
-                                .font(AniFont.title1)
+                                .font(.title2.bold())
                                 .foregroundColor(Color.aniPrimaryText)
                         }
-                        .padding(.top, 24)
                         
-                        // Stats area
-                        HStack(spacing: 18) {
-                            statCard(
-                                label: "Watching",
-                                value: watchlistModel.watchlist.count
-                            )
-                            
-                            statCard(
-                                label: "Completed",
-                                value: watchlistModel.completed.count
-                            )
-                            
-                            statCard(
-                                label: "Total",
-                                value: watchlistModel.watchlist.count
-                                     + watchlistModel.completed.count
-                            )
+                        // ---------------------------------------------------
+                        // STATS (same layout you had before)
+                        // ---------------------------------------------------
+                        HStack(spacing: 16) {
+                            statCard(label: "Watching", value: watchlistModel.watchlist.count)
+                            statCard(label: "Completed", value: watchlistModel.completed.count)
+                            statCard(label: "Total", value: watchlistModel.watchlist.count + watchlistModel.completed.count)
                         }
-                        .padding(.horizontal, 16)
+                        .padding(.horizontal, 20)
                         
-                        // Buttons
+                        // ---------------------------------------------------
+                        // BUTTONS (ONLY SETTINGS + LOGOUT)
+                        // ---------------------------------------------------
                         VStack(spacing: 16) {
-                            // Restart Quiz
-                            NavigationLink {
-                                QuizView()
-                            } label: {
-                                Text("Restart Quiz")
-                                    .frame(maxWidth: .infinity)
-                                    .padding()
-                                    .background(Color.aniAccent)
-                                    .foregroundColor(.white)
-                                    .font(AniFont.buttonPrimary)
-                                    .cornerRadius(12)
-                            }
                             
-                            // Settings
+                            // Settings Button
                             NavigationLink {
                                 SettingsView(isLoggedIn: $isLoggedIn)
                             } label: {
                                 Text("Settings")
-                                    .frame(maxWidth: .infinity)
-                                    .padding()
-                                    .background(Color.aniBackground.opacity(0.15))
+                                    .font(.system(size: 17, weight: .semibold))
+                                    .frame(maxWidth: .infinity, minHeight: 50)
                                     .foregroundColor(Color.aniPrimaryText)
-                                    .font(AniFont.buttonPrimary)
-                                    .cornerRadius(12)
-                                    .overlay(
-                                        RoundedRectangle(cornerRadius: 12)
-                                            .stroke(Color.aniPrimaryText.opacity(0.4), lineWidth: 1)
-                                    )
+                                    .background(Color.aniCardBackground)
+                                    .cornerRadius(14)
+                            }
+                            
+                            // Logout Button
+                            Button {
+                                isLoggedIn = false
+                            } label: {
+                                Text("Log Out")
+                                    .font(.system(size: 17, weight: .semibold))
+                                    .frame(maxWidth: .infinity, minHeight: 50)
+                                    .foregroundColor(.white)
+                                    .background(Color.red.opacity(0.85))
+                                    .cornerRadius(14)
                             }
                         }
-                        .padding(.horizontal, 24)
-                        .padding(.top, 10)
+                        .padding(.horizontal, 20)
                         
                         Spacer(minLength: 40)
                     }
                 }
             }
-            .navigationTitle("Profile")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .principal) { EmptyView() } } // Removes "Profile" title
         }
     }
     
-    // MARK: - Small helpers
-    
+    // MARK: - Helpers
     private func initials(from name: String) -> String {
         let parts = name.split(separator: " ")
         if parts.count >= 2 {
-            return "\(parts[0].first ?? "J")\(parts[1].first ?? "J")"
+            return "\(parts[0].first ?? "A")\(parts[1].first ?? "A")"
         } else if let first = name.first {
             return String(first).uppercased()
         } else {
@@ -128,7 +123,12 @@ struct ProfileView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 16)
-        .background(Color.aniBackground.opacity(0.15))
+        .background(Color.aniCardBackground)
         .cornerRadius(14)
     }
+}
+
+#Preview {
+    ProfileView(isLoggedIn: .constant(true))
+        .environmentObject(WatchlistModel())
 }
