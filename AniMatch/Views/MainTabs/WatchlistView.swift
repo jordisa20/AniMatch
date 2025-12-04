@@ -10,74 +10,66 @@ import SwiftUI
 struct WatchlistView: View {
     @EnvironmentObject var watchlistModel: WatchlistModel
     @State private var selectedAnime: Anime? = nil
-    
+
+    @AppStorage("accentColorHex") private var accentColorHex = "#6C4DFF"
+
     var body: some View {
         NavigationStack {
             ZStack {
-                Color.aniBackground
-                    .ignoresSafeArea()
-                
+                Color.aniBackground.ignoresSafeArea()
+
                 ScrollView(showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: 30) {
+                    VStack(alignment: .leading, spacing: 32) {
 
-                        // WATCHLIST
+                        // ----------------------------------------------------
+                        // WATCHING SECTION
+                        // ----------------------------------------------------
                         if !watchlistModel.watchlist.isEmpty {
-//                            Text("Watchlist")
-//                                .font(.title2.bold())
-//                                .foregroundColor(.white)
-//                                .padding(.horizontal, 8)
-                        
-                            ScrollView(.horizontal, showsIndicators: false) {
-                                HStack(spacing: 14) {
-                                    ForEach(watchlistModel.watchlist) { anime in
-                                        AnimeCard(anime: anime) {
-                                            selectedAnime = anime
-                                        }
-                                    }
+                            sectionHeader("Watching")
+
+                            VStack(spacing: 16) {
+                                ForEach(watchlistModel.watchlist) { anime in
+                                    watchlistCard(anime)
                                 }
-                                .padding(.horizontal, 8)
                             }
                         }
 
+                        // ----------------------------------------------------
                         // COMPLETED SECTION
+                        // ----------------------------------------------------
                         if !watchlistModel.completed.isEmpty {
-                            Text("Completed")
-                                .font(.title2.bold())
-                                .foregroundColor(Color.aniPrimaryText)
-                                .padding(.horizontal, 8)
+                            sectionHeader("Completed")
 
-                            ScrollView(.horizontal, showsIndicators: false) {
-                                HStack(spacing: 14) {
-                                    ForEach(watchlistModel.completed) { anime in
-                                        AnimeCard(anime: anime) {
-                                            selectedAnime = anime
-                                        }
-                                    }
+                            VStack(spacing: 16) {
+                                ForEach(watchlistModel.completed) { anime in
+                                    watchlistCard(anime)
                                 }
-                                .padding(.horizontal, 8)
                             }
                         }
 
-                        // FINAL EMPTY STATE (only when BOTH are empty)
+                        // ----------------------------------------------------
+                        // EMPTY STATE
+                        // ----------------------------------------------------
                         if watchlistModel.watchlist.isEmpty && watchlistModel.completed.isEmpty {
                             VStack(spacing: 12) {
                                 Text("Nothing here yet")
                                     .font(.title2.bold())
                                     .foregroundColor(Color.aniPrimaryText)
 
-                                Text("Add anime from the Results or Home screen")
-                                    .foregroundColor(Color.aniSecondaryText)
+                                Text("Add anime from your Home or Quiz results!")
                                     .font(.callout)
                                     .multilineTextAlignment(.center)
+                                    .foregroundColor(Color.aniSecondaryText)
                             }
                             .frame(maxWidth: .infinity)
                             .padding(.top, 120)
                         }
                     }
+                    .padding(.horizontal, 20)
                     .padding(.bottom, 40)
                 }
             }
-            .navigationTitle("Watchlist")
+            .navigationTitle("My Watchlist")
             .navigationDestination(item: $selectedAnime) { anime in
                 AnimeDetailView(
                     anime: anime,
@@ -86,6 +78,57 @@ struct WatchlistView: View {
                 )
             }
         }
-        
     }
+
+    // MARK: - Section Header
+    private func sectionHeader(_ text: String) -> some View {
+        Text(text)
+            .font(.title3.bold())
+            .foregroundColor(Color.aniPrimaryText)
+            .padding(.bottom, 4)
+    }
+
+    // MARK: - Watchlist Card (Figma accurate)
+    private func watchlistCard(_ anime: Anime) -> some View {
+        Button {
+            selectedAnime = anime
+        } label: {
+            HStack(spacing: 14) {
+
+                // POSTER
+                Image(anime.image)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: 80, height: 115)
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
+
+                // TITLE + SUBTEXT
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(anime.title)
+                        .font(.headline)
+                        .foregroundColor(Color.aniPrimaryText)
+
+                    Text("Tap to view details")
+                        .font(.caption)
+                        .foregroundColor(Color.aniSecondaryText)
+                }
+
+                Spacer()
+
+                // CHEVRON
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundColor(Color.aniSecondaryText)
+            }
+            .padding(14)
+            .background(Color.aniCardBackground)
+            .cornerRadius(16)
+            .shadow(color: Color.black.opacity(0.06), radius: 4, x: 0, y: 2)
+        }
+    }
+}
+
+#Preview {
+    WatchlistView()
+        .environmentObject(WatchlistModel())
 }
