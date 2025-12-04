@@ -93,3 +93,12 @@ extension JikanService {
         return response.data
     }
 }
+
+// MARK: - Search Anime Using Multiple Keywords
+extension JikanService {
+    func searchAnime(keywords: [String]) async throws -> [JikanAnime] {
+        let query = keywords.joined(separator: " ")
+        let response: JikanAnimeResponse = try await fetch(.search(query: query))
+        return response.data
+    }
+}
