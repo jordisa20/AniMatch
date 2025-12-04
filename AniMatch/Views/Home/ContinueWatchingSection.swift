@@ -9,24 +9,32 @@ import SwiftUI
 
 struct ContinueWatchingSection: View {
     let animes: [Anime]
+    @State private var selectedAnime: Anime? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-
             Text("Continue Watching")
-                .font(.title2.bold())
+                .font(.title3.weight(.semibold))
                 .foregroundColor(Color.aniPrimaryText)
-                .padding(.horizontal, 16)
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 16) {
                     ForEach(animes) { anime in
-                        ContinueWatchingCard(anime: anime)
+                        ContinueWatchingCard(anime: anime) {
+                            selectedAnime = anime
+                        }
                     }
                 }
-                .padding(.horizontal, 16)
+                .padding(.horizontal, 4)
             }
         }
-        .padding(.top, 4)
+        .navigationDestination(item: $selectedAnime) { anime in
+            AnimeDetailView(
+                anime: anime,
+                origin: .home,
+                currentStep: .constant(0)
+            )
+        }
     }
 }
+

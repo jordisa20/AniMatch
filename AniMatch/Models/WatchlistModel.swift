@@ -12,6 +12,21 @@ import FirebaseAuth
 class WatchlistModel: ObservableObject {
     @Published var watchlist: [Anime] = []
     @Published var completed: [Anime] = []
+    
+    // ---------------------------------------------------------
+    // MARK: - CONTINUE WATCHING
+    // ---------------------------------------------------------
+    var continueWatching: [Anime] {
+        watchlist
+            .filter { anime in
+                if let current = anime.currentEpisode,
+                   let total = anime.totalEpisodes {
+                    return current > 0 && current < total
+                }
+                return false
+            }
+            .sorted { ($0.currentEpisode ?? 0) > ($1.currentEpisode ?? 0) }
+    }
 
     private let db = Firestore.firestore()
 
@@ -84,21 +99,6 @@ class WatchlistModel: ObservableObject {
 
         // Save to Firestore
         save(anime, to: "completed")
-    }
-    
-    // ---------------------------------------------------------
-    // MARK: - CONTINUE WATCHING 
-    // ---------------------------------------------------------
-    var continueWatching: [Anime] {
-        watchlist
-            .filter { anime in
-                if let current = anime.currentEpisode,
-                   let total = anime.totalEpisodes {
-                    return current > 0 && current < total
-                }
-                return false
-            }
-            .sorted { ($0.currentEpisode ?? 0) > ($1.currentEpisode ?? 0) }
     }
     
     // ---------------------------------------------------------

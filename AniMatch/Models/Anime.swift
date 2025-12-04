@@ -48,7 +48,9 @@ extension Anime {
         genres: [String]? = nil,
         themes: [String]? = nil,
         characters: [String]? = nil,
-        synopsis: String? = nil        // old param → summary
+        synopsis: String? = nil,        // old param → summary
+        totalEpisodes: Int? = nil,
+        currentEpisode: Int? = nil
     ) {
         self.id = id
         self.title = title
@@ -57,6 +59,8 @@ extension Anime {
         self.themes = themes
         self.characters = characters
         self.summary = synopsis        // map synopsis → summary
+        self.totalEpisodes = totalEpisodes
+        self.currentEpisode = currentEpisode
         self.addedAt = Date()
     }
 }
