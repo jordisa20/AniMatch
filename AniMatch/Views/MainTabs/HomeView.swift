@@ -28,16 +28,42 @@ struct HomeView: View {
                     ScrollView(showsIndicators: false) {
                         VStack(alignment: .leading, spacing: 28) {
                             
-                            // START QUIZ BUTTON (unchanged)
+                            // Trope Quiz CTA
                             NavigationLink {
-                                QuizView()
+                                TropeQuizView()
                             } label: {
-                                Text("Start Anime Quiz")
-                                    .font(.system(size: 18, weight: .semibold))
-                                    .frame(maxWidth: .infinity, minHeight: 50)
-                                    .foregroundColor(.white)
-                                    .background(Color.aniAccent)
-                                    .cornerRadius(12)
+                                HStack(alignment: .center, spacing: 12) {
+                                    ZStack {
+                                        Circle()
+                                            .fill(Color.aniAccent.opacity(0.18))
+                                            .frame(width: 40, height: 40)
+
+                                        Image(systemName: "sparkles")
+                                            .font(.system(size: 18, weight: .semibold))
+                                            .foregroundColor(.aniAccent)
+                                    }
+
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text("Take the Anime Match Quiz")
+                                            .font(.system(size: 17, weight: .semibold))
+                                            .foregroundColor(Color.aniPrimaryText)
+
+                                        Text("Get picks based on your favorite tropes.")
+                                            .font(.system(size: 13, weight: .regular))
+                                            .foregroundColor(Color.aniSecondaryText)
+                                    }
+
+                                    Spacer()
+
+                                    Image(systemName: "chevron.right")
+                                        .font(.system(size: 15, weight: .semibold))
+                                        .foregroundColor(Color.aniSecondaryText)
+                                }
+                                .padding(.vertical, 14)
+                                .padding(.horizontal, 16)
+                                .background(Color.aniCardBackground)
+                                .cornerRadius(16)
+                                .shadow(color: Color.black.opacity(0.08), radius: 10, x: 0, y: 4)
                             }
                             .padding(.top, 8)
                             
