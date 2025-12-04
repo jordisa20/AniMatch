@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		E61184942EE12246007703ED /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = E61184932EE12246007703ED /* FirebaseAuth */; };
 		E61184962EE12246007703ED /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = E61184952EE12246007703ED /* FirebaseCore */; };
+		E61184992EE12CF4007703ED /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = E61184982EE12CF4007703ED /* FirebaseFirestore */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -59,6 +60,7 @@
 			files = (
 				E61184962EE12246007703ED /* FirebaseCore in Frameworks */,
 				E61184942EE12246007703ED /* FirebaseAuth in Frameworks */,
+				E61184992EE12CF4007703ED /* FirebaseFirestore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -79,12 +81,20 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		E61184972EE12CF4007703ED /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 		E6D9D1702EDC74EE000E3992 = {
 			isa = PBXGroup;
 			children = (
 				E6D9D17B2EDC74EE000E3992 /* AniMatch */,
 				E6D9D1892EDC74F6000E3992 /* AniMatchTests */,
 				E6D9D1932EDC74F6000E3992 /* AniMatchUITests */,
+				E61184972EE12CF4007703ED /* Frameworks */,
 				E6D9D17A2EDC74EE000E3992 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -121,6 +131,7 @@
 			packageProductDependencies = (
 				E61184932EE12246007703ED /* FirebaseAuth */,
 				E61184952EE12246007703ED /* FirebaseCore */,
+				E61184982EE12CF4007703ED /* FirebaseFirestore */,
 			);
 			productName = AniMatch;
 			productReference = E6D9D1792EDC74EE000E3992 /* AniMatch.app */;
@@ -596,6 +607,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = E61184922EE12246007703ED /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseCore;
+		};
+		E61184982EE12CF4007703ED /* FirebaseFirestore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E61184922EE12246007703ED /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseFirestore;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
