@@ -13,13 +13,13 @@ struct SearchView: View {
     @State private var isLoading: Bool = false
     @State private var errorMessage: String? = nil
     @State private var selectedAnime: Anime? = nil
-
+    
     var body: some View {
         ZStack {
             Color.aniBackground.ignoresSafeArea()
-
+            
             VStack(spacing: 16) {
-
+                
                 // SEARCH BAR
                 HStack {
                     TextField("Search for an anime…", text: $query)
@@ -31,7 +31,7 @@ struct SearchView: View {
                         .onSubmit {
                             Task { await performSearch() }
                         }
-
+                    
                     if !query.isEmpty {
                         Button {
                             query = ""
@@ -45,7 +45,7 @@ struct SearchView: View {
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 12)
-
+                
                 if isLoading {
                     Spacer()
                     ProgressView("Searching…")
@@ -84,12 +84,12 @@ struct SearchView: View {
                             } label: {
                                 HStack(spacing: 12) {
                                     SearchPosterView(imageUrl: anime.imageUrl)
-
+                                    
                                     VStack(alignment: .leading, spacing: 4) {
                                         Text(anime.title)
                                             .font(.headline)
                                             .foregroundColor(Color.aniPrimaryText)
-
+                                        
                                         if let genres = anime.genres, !genres.isEmpty {
                                             Text(genres.joined(separator: " • "))
                                                 .font(.caption)
@@ -97,7 +97,7 @@ struct SearchView: View {
                                                 .lineLimit(1)
                                         }
                                     }
-
+                                    
                                     Spacer()
                                 }
                                 .padding(.vertical, 4)
@@ -119,7 +119,7 @@ struct SearchView: View {
             )
         }
     }
-
+    
     // MARK: - Run Search
     private func performSearch() async {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -128,19 +128,18 @@ struct SearchView: View {
             results = []
             return
         }
-
+        
         isLoading = true
         errorMessage = nil
-
+        
         do {
-            let jikanResults = try await JikanService.shared.searchAnime(keywords: [trimmed])
-            let mapped = jikanResults.map { Anime.fromJikan($0) }
-            results = mapped
-            isLoading = false
+            let response = try await JikanService.shared.searchAnime(query: trimmed)
+            results = response.data.map { Anime.fromJikan($0) }
         } catch {
             errorMessage = "Failed to fetch search results.\n\(error.localizedDescription)"
-            isLoading = false
         }
+        
+        isLoading = false
     }
 }
 

@@ -49,6 +49,13 @@ class JikanService {
 
         return try JSONDecoder().decode(T.self, from: data)
     }
+    
+    func searchAnime(query: String) async throws -> JikanAnimeResponse {
+        let encoded = query.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? query
+        let url = URL(string: "https://api.jikan.moe/v4/anime?q=\(encoded)&limit=20")!
+        let (data, _) = try await URLSession.shared.data(from: url)
+        return try JSONDecoder().decode(JikanAnimeResponse.self, from: data)
+    }
 }
 
 // MARK: - Jikan Models
