@@ -12,56 +12,84 @@ struct SettingsView: View {
     @Binding var isLoggedIn: Bool
     @State private var showLogoutConfirm = false
 
-    // GLOBAL SETTINGS (persist across app)
     @AppStorage("isDarkMode") private var isDarkMode = false
     @AppStorage("accentColorHex") private var accentColorHex: String = "#A273FF"
+    @AppStorage("username") private var username: String = "Guest"
 
     var body: some View {
         ZStack {
-            Color.aniBackground
-                .ignoresSafeArea()
+            Color.aniBackground.ignoresSafeArea()
 
-            ScrollView {
-                VStack(spacing: 28) {
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 24) {
 
-                    // ----------------------------
-                    // MARK: - Appearance
-                    // ----------------------------
+                    // APPEARANCE CARD
                     VStack(alignment: .leading, spacing: 16) {
-
                         Text("Appearance")
-                            .font(.title2.bold())
+                            .font(.title3.bold())
                             .foregroundColor(Color.aniPrimaryText)
 
                         Toggle("Dark Mode", isOn: $isDarkMode)
-                            .toggleStyle(SwitchToggleStyle(tint: Color(hexValue: accentColorHex)))
+                            .toggleStyle(SwitchToggleStyle(tint: Color.aniAccent))
                             .foregroundColor(Color.aniPrimaryText)
-                            .padding()
-                            .background(Color.aniBackground.opacity(0.15))
-                            .cornerRadius(12)
 
                         VStack(alignment: .leading, spacing: 10) {
                             Text("Accent Color")
-                                .foregroundColor(Color.aniSecondaryText)
+                                .foregroundColor(Color.aniPrimaryText)
 
-                            ColorPicker("Select Accent Color", selection: Binding(
-                                get: { Color(hexValue: accentColorHex) },
-                                set: { newValue in
-                                    accentColorHex = newValue.toHex()
-                                }
-                            ))
+                            ColorPicker(
+                                "Select Accent Color",
+                                selection: Binding(
+                                    get: { Color(hexValue: accentColorHex) },
+                                    set: { newValue in
+                                        accentColorHex = newValue.toHex()
+                                    }
+                                )
+                            )
                             .labelsHidden()
+
+                            // Small live preview row
+                            HStack(spacing: 8) {
+                                Circle()
+                                    .fill(Color(hexValue: accentColorHex))
+                                    .frame(width: 18, height: 18)
+
+                                Text("Preview")
+                                    .font(.caption)
+                                    .foregroundColor(Color.aniSecondaryText)
+                            }
                         }
-                        .padding()
-                        .background(Color.white.opacity(0.15))
-                        .cornerRadius(12)
+                    }
+                    .padding(16)
+                    .background(Color.aniCardBackground)
+                    .cornerRadius(16)
+                    .padding(.horizontal, 20)
 
-                    } // end appearance section
+                    // ACCOUNT CARD
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("Account")
+                            .font(.title3.bold())
+                            .foregroundColor(Color.aniPrimaryText)
 
+                        HStack {
+                            Text("Username")
+                                .foregroundColor(Color.aniSecondaryText)
+                            Spacer()
+                            Text(username.isEmpty ? "Guest" : username)
+                                .foregroundColor(Color.aniPrimaryText)
+                        }
+                        .font(.callout)
 
-                    // ----------------------------
-                    // MARK: - Logout Button
-                    // ----------------------------
+                        Text("Avatar can be updated from your Profile page.")
+                            .font(.caption)
+                            .foregroundColor(Color.aniSecondaryText)
+                    }
+                    .padding(16)
+                    .background(Color.aniCardBackground)
+                    .cornerRadius(16)
+                    .padding(.horizontal, 20)
+
+                    // LOG OUT BUTTON
                     Button(role: .destructive) {
                         showLogoutConfirm = true
                     } label: {
@@ -72,21 +100,24 @@ struct SettingsView: View {
                             .foregroundColor(.white)
                             .cornerRadius(12)
                     }
+                    .padding(.horizontal, 20)
+                    .padding(.top, 8)
                     .alert("Log Out?", isPresented: $showLogoutConfirm) {
                         Button("Cancel", role: .cancel) {}
 
                         Button("Log Out", role: .destructive) {
-                            isLoggedIn = false   // Immediately returns user to Login
+                            isLoggedIn = false
                         }
                     } message: {
                         Text("Are you sure you want to log out?")
                     }
-                    .padding(.top, 10)
 
-                } // end VStack
-                .padding(24)
+                    Spacer(minLength: 32)
+                }
+                .padding(.top, 24)
             }
         }
         .navigationTitle("Settings")
+        .foregroundColor(.white)
     }
 }

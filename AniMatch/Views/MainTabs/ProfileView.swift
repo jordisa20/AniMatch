@@ -12,7 +12,12 @@ struct ProfileView: View {
     
     @EnvironmentObject var watchlistModel: WatchlistModel
     @AppStorage("username") private var username: String = "Guest"
-    @AppStorage("accentColorHex") private var accentColorHex = "#6C4DFF"
+    @AppStorage("avatarImageData") private var avatarImageData: Data?   // persisted avatar
+    
+    @State private var showImageSourceSheet = false
+    @State private var showImagePicker = false
+    @State private var imagePickerSource: UIImagePickerController.SourceType = .photoLibrary
+    @State private var avatarImage: UIImage? = nil
     
     var body: some View {
         NavigationStack {
@@ -22,36 +27,45 @@ struct ProfileView: View {
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 32) {
                         
-                        // ---------------------------------------------------
-                        // LOGO AT TOP
-                        // ---------------------------------------------------
+                        // LOGO
                         Image("Logo")
                             .resizable()
                             .scaledToFit()
                             .frame(width: 100)
                             .padding(.top, 8)
                         
-                        // ---------------------------------------------------
-                        // LARGE AVATAR + USERNAME
-                        // ---------------------------------------------------
+                        // AVATAR + USERNAME
                         VStack(spacing: 12) {
-                            Circle()
-                                .fill(Color.aniCardBackground)
-                                .frame(width: 110, height: 110)
-                                .overlay(
-                                    Text(initials(from: username))
-                                        .font(.system(size: 32, weight: .semibold))
-                                        .foregroundColor(Color.aniAccent)
-                                )
+                            Button {
+                                showImageSourceSheet = true
+                            } label: {
+                                ZStack {
+                                    // Option C: neutral circle + accent text or avatar
+                                    Circle()
+                                        .fill(Color.aniCardBackground)
+                                        .frame(width: 110, height: 110)
+                                    
+                                    if let avatarImage {
+                                        Image(uiImage: avatarImage)
+                                            .resizable()
+                                            .scaledToFill()
+                                            .frame(width: 110, height: 110)
+                                            .clipShape(Circle())
+                                    } else {
+                                        Text(initials(from: username))
+                                            .font(.system(size: 32, weight: .semibold))
+                                            .foregroundColor(Color.aniAccent)
+                                    }
+                                }
+                            }
+                            .buttonStyle(.plain)
                             
                             Text(username.isEmpty ? "Guest" : username)
                                 .font(.title2.bold())
                                 .foregroundColor(Color.aniPrimaryText)
                         }
                         
-                        // ---------------------------------------------------
-                        // STATS (same layout you had before)
-                        // ---------------------------------------------------
+                        // STATS AREA (unchanged, but uses aniCardBackground)
                         HStack(spacing: 16) {
                             statCard(label: "Watching", value: watchlistModel.watchlist.count)
                             statCard(label: "Completed", value: watchlistModel.completed.count)
@@ -59,12 +73,8 @@ struct ProfileView: View {
                         }
                         .padding(.horizontal, 20)
                         
-                        // ---------------------------------------------------
-                        // BUTTONS (ONLY SETTINGS + LOGOUT)
-                        // ---------------------------------------------------
+                        // BUTTONS: Settings + Logout
                         VStack(spacing: 16) {
-                            
-                            // Settings Button
                             NavigationLink {
                                 SettingsView(isLoggedIn: $isLoggedIn)
                             } label: {
@@ -76,7 +86,6 @@ struct ProfileView: View {
                                     .cornerRadius(14)
                             }
                             
-                            // Logout Button
                             Button {
                                 isLoggedIn = false
                             } label: {
@@ -95,11 +104,42 @@ struct ProfileView: View {
                 }
             }
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .principal) { EmptyView() } } // Removes "Profile" title
+            .toolbar { ToolbarItem(placement: .principal) { EmptyView() } }
+            .onAppear {
+                loadAvatarFromStorage()
+            }
+            .sheet(isPresented: $showImagePicker) {
+                ImagePicker(sourceType: imagePickerSource, selectedImage: $avatarImage)
+                    .onDisappear {
+                        saveAvatarToStorage()
+                    }
+            }
+            .actionSheet(isPresented: $showImageSourceSheet) {
+                ActionSheet(
+                    title: Text("Update Avatar"),
+                    message: nil,
+                    buttons: [
+                        .default(Text("Choose from Library")) {
+                            imagePickerSource = .photoLibrary
+                            showImagePicker = true
+                        },
+                        .default(Text("Use Camera")) {
+                            imagePickerSource = .camera
+                            showImagePicker = true
+                        },
+                        .destructive(Text("Remove Photo")) {
+                            avatarImage = nil
+                            avatarImageData = nil
+                        },
+                        .cancel()
+                    ]
+                )
+            }
         }
     }
     
     // MARK: - Helpers
+    
     private func initials(from name: String) -> String {
         let parts = name.split(separator: " ")
         if parts.count >= 2 {
@@ -125,6 +165,18 @@ struct ProfileView: View {
         .padding(.vertical, 16)
         .background(Color.aniCardBackground)
         .cornerRadius(14)
+    }
+    
+    private func loadAvatarFromStorage() {
+        if let data = avatarImageData, let image = UIImage(data: data) {
+            avatarImage = image
+        }
+    }
+    
+    private func saveAvatarToStorage() {
+        guard let avatarImage,
+              let data = avatarImage.jpegData(compressionQuality: 0.8) else { return }
+        avatarImageData = data
     }
 }
 

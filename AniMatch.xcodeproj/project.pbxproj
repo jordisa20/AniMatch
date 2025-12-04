@@ -400,6 +400,8 @@
 				DEVELOPMENT_TEAM = RA2S7K7ASD;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSCameraUsageDescription = "In order to take a photo to add to your post, we need to access your camera.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "We need photo library access so you can select a photo to post.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -428,6 +430,8 @@
 				DEVELOPMENT_TEAM = RA2S7K7ASD;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSCameraUsageDescription = "In order to take a photo to add to your post, we need to access your camera.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "We need photo library access so you can select a photo to post.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
