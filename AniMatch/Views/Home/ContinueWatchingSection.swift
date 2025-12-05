@@ -9,32 +9,29 @@ import SwiftUI
 
 struct ContinueWatchingSection: View {
     let animes: [Anime]
-    @State private var selectedAnime: Anime? = nil
+    var onSelect: (Anime) -> Void   // 👈 Pass selection back to HomeView
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Continue Watching")
                 .font(.title3.weight(.semibold))
                 .foregroundColor(Color.aniPrimaryText)
+                .padding(.horizontal, 4)
 
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 16) {
+                HStack(spacing: 18) {
                     ForEach(animes) { anime in
-                        ContinueWatchingCard(anime: anime) {
-                            selectedAnime = anime
-                        }
+                        ContinueWatchingCard(anime: anime)
+                            .onTapGesture {
+                                onSelect(anime)   // 👈 Navigates properly
+                            }
                     }
                 }
                 .padding(.horizontal, 4)
+                .padding(.vertical, 8)
             }
-        }
-        .navigationDestination(item: $selectedAnime) { anime in
-            AnimeDetailView(
-                anime: anime,
-                origin: .home,
-                currentStep: .constant(0)
-            )
         }
     }
 }
+
 
