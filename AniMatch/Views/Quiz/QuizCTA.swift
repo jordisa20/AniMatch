@@ -10,7 +10,7 @@ import SwiftUI
 struct QuizCTA: View {
     var body: some View {
         NavigationLink {
-            TropeQuizView()
+            TasteQuizView()
         } label: {
             HStack(spacing: 12) {
                 ZStack {

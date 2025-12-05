@@ -63,7 +63,7 @@ struct HomeView: View {
     // MARK: - QUIZ CTA
     private var quizCTA: some View {
         NavigationLink {
-            TropeQuizView()
+            TasteQuizView()
         } label: {
             HStack(spacing: 12) {
                 Circle()

@@ -8,16 +8,14 @@
 import SwiftUI
 
 struct TasteQuizResultsView: View {
+
     let recommendations: [Anime]
 
     @State private var selectedAnime: Anime? = nil
     @State private var sortOption: SortOption = .bestMatch
 
-    // Snapshot of taste profile at time of quiz
-    @State private var profile: TasteProfile = TasteProfileStore.shared.currentProfile()
-
-    private let cardWidth: CGFloat = 240
-    private let cardHeight: CGFloat = 360
+    @State private var profile: TasteProfile =
+        TasteProfileStore.shared.currentProfile()
 
     enum SortOption: String, CaseIterable, Identifiable {
         case bestMatch = "Best Match"
@@ -27,8 +25,12 @@ struct TasteQuizResultsView: View {
         var id: String { rawValue }
     }
 
+    private let cardWidth: CGFloat = 240
+    private let cardHeight: CGFloat = 360
+
     private var sortedRecs: [Anime] {
         switch sortOption {
+
         case .bestMatch:
             return recommendations.sorted {
                 profile.score(for: $0) > profile.score(for: $1)
@@ -56,7 +58,7 @@ struct TasteQuizResultsView: View {
                         .font(.title2.bold())
                         .foregroundColor(Color.aniPrimaryText)
 
-                    Text("Try taking the quiz again and adjust what you picked.")
+                    Text("Try tweaking your answers and running the quiz again.")
                         .font(.callout)
                         .foregroundColor(Color.aniSecondaryText)
                         .multilineTextAlignment(.center)
@@ -111,7 +113,7 @@ struct TasteQuizResultsView: View {
                 .font(.title.bold())
                 .foregroundColor(Color.aniPrimaryText)
 
-            Text("Ranked using your AniMatch taste profile.")
+            Text("Sorted using your personalized taste profile.")
                 .font(.callout)
                 .foregroundColor(Color.aniSecondaryText)
         }
@@ -126,14 +128,14 @@ struct TasteQuizResultsView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 24) {
                     ForEach(sortedRecs) { anime in
+
                         GeometryReader { cardProxy in
                             let midX = cardProxy.frame(in: .global).midX
                             let center = outerProxy.frame(in: .global).midX
 
                             let distance = abs(center - midX)
                             let maxDist = outerWidth / 1.6
-                            let normalized = min(distance / maxDist, 1.0)
-                            let scale = 1.0 - (0.15 * normalized)
+                            let scale = 1.0 - (0.15 * min(distance / maxDist, 1.0))
 
                             AnimeCarouselCard(
                                 anime: anime,
@@ -143,9 +145,7 @@ struct TasteQuizResultsView: View {
                             )
                             .scaleEffect(scale)
                             .animation(.easeOut(duration: 0.2), value: scale)
-                            .onTapGesture {
-                                selectedAnime = anime
-                            }
+                            .onTapGesture { selectedAnime = anime }
                         }
                         .frame(width: cardWidth, height: cardHeight)
                     }

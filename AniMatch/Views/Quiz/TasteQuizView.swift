@@ -7,209 +7,122 @@
 
 import SwiftUI
 
+// MARK: - Main Taste Quiz View
+
 struct TasteQuizView: View {
 
-    // MARK: - Flow State
-
-    private enum Audience {
-        case unknown
-        case experienced
-        case beginner
-    }
-
+    // Overall flow state
     private enum Step {
-        case welcome
-        case pickAnime               // experienced only
-        case recMode                 // experienced only
-        case vibe                    // experienced only
-        case beginnerShows           // beginner only
-        case beginnerStory           // beginner only
-        case beginnerTone            // beginner only
-        case summary
+        case intro
+        case returningPicker
+        case newToAnime
     }
 
-    private enum RecommendationMode: String {
-        case familiar
-        case expand
-        case explore
-    }
+    @State private var step: Step = .intro
 
-    @State private var audience: Audience = .unknown
-    @State private var step: Step = .welcome
-
-    // MARK: - Shared Quiz State
-
-    @State private var recommendationMode: RecommendationMode? = nil
-
-    // vibe / mood
-    @State private var tonightVibe: String? = nil
-    @State private var pacingPreference: String? = nil
-
-    // MARK: - Experienced User State
-
-    @State private var likedAnime: [Anime] = []
-    @State private var animeSearchQuery: String = ""
-    @State private var animeSearchResults: [Anime] = []
-    @State private var isSearchingAnime: Bool = false
-    @State private var animeSearchError: String? = nil
-
-    private let maxLikedAnime = 5
-
-    // MARK: - Beginner User State
-
-    @State private var realWorldShowTypes: Set<String> = []
-    @State private var storyVibes: Set<String> = []
-    @State private var toneChoices: Set<String> = []
-
-    // MARK: - Recommendation / Navigation State
-
-    @State private var isLoading: Bool = false
+    // Shared recommendation state
+    @State private var isGenerating: Bool = false
     @State private var errorMessage: String? = nil
     @State private var recommendations: [Anime] = []
     @State private var showResults: Bool = false
 
-    // MARK: - Vibe Options
+    // Returning user state
+    @StateObject private var debouncer = Debouncer()
+    @State private var searchResults: [Anime] = []
+    @State private var isSearching: Bool = false
+    @State private var trending: [Anime] = []
+    @State private var trendingLoaded = false
 
-    private let tonightVibeOptions: [String] = [
-        "High action fights",
-        "Emotional journey",
-        "Dark and intense",
-        "Light and funny",
-        "Romance-focused",
-        "Sci-fi mystery adventure"
-    ]
+    @State private var selectedSeeds: [TasteSeed] = []
 
-    private let pacingOptions: [String] = [
-        "Fast-paced",
-        "Balanced",
-        "Slow burn"
-    ]
+    // New-to-anime state
+    @State private var selectedShowTypes: Set<String> = []
+    @State private var selectedStoryVibes: Set<String> = []
+    @State private var selectedTones: Set<String> = []
 
-    // Beginner options (non-anime show types)
-    private let realWorldOptions: [String] = [
-        "Action / Superhero",
-        "Romance / Drama",
-        "Comedy",
-        "Sci-fi / Fantasy",
-        "Mystery / Thriller",
-        "Slice of life / Chill",
-        "Horror"
-    ]
+    // Selection limits
+    private let minSelectedShows = 3
+    private let maxSelectedShows = 5
 
-    private let storyVibeOptions: [String] = [
-        "Big adventure",
-        "Character getting stronger",
-        "Cute everyday life",
-        "Emotional / tearjerker",
-        "Romance with tension",
-        "Dark mystery",
-        "Exploring a cool world"
-    ]
+    // MARK: - Derived
 
-    private let toneOptions: [String] = [
-        "Light + fun",
-        "Balanced",
-        "Dark + heavy",
-        "Thoughtful / slow",
-        "Adrenaline rush"
-    ]
+    private var canContinueReturning: Bool {
+        selectedSeeds.count >= minSelectedShows && selectedSeeds.count <= maxSelectedShows
+    }
+
+    private var canContinueNew: Bool {
+        !selectedShowTypes.isEmpty &&
+        !selectedStoryVibes.isEmpty &&
+        !selectedTones.isEmpty
+    }
 
     var body: some View {
-        NavigationStack {
-            ZStack {
-                Color.aniBackground.ignoresSafeArea()
+        ZStack {
+            Color.aniBackground.ignoresSafeArea()
 
-                VStack(alignment: .leading, spacing: 24) {
-                    contentForCurrentStep
-
-                    if let errorMessage {
-                        Text(errorMessage)
-                            .font(.footnote)
-                            .foregroundColor(.red)
-                            .multilineTextAlignment(.center)
-                            .padding(.horizontal, 8)
-                    }
+            Group {
+                switch step {
+                case .intro:
+                    introStep
+                case .returningPicker:
+                    returningAnimePickerStep
+                case .newToAnime:
+                    newToAnimeStep
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 20)
-
-                if isLoading {
-                    Color.black.opacity(0.25)
-                        .ignoresSafeArea()
-                    ProgressView("Finding anime for your taste…")
-                        .padding()
-                        .background(Color.aniCardBackground)
-                        .cornerRadius(14)
-                        .foregroundColor(Color.aniPrimaryText)
-                }
-            }
-            .navigationTitle("Anime Match Quiz")
-            .navigationBarTitleDisplayMode(.inline)
-            .navigationDestination(isPresented: $showResults) {
-                TasteQuizResultsView(recommendations: recommendations)
             }
         }
-    }
-
-    // MARK: - Step Router
-
-    @ViewBuilder
-    private var contentForCurrentStep: some View {
-        switch step {
-        case .welcome:
-            welcomeStep
-
-        case .pickAnime:
-            experiencedPickAnimeStep
-
-        case .recMode:
-            recModeStep
-
-        case .vibe:
-            vibeStep
-
-        case .beginnerShows:
-            beginnerShowsStep
-
-        case .beginnerStory:
-            beginnerStoryStep
-
-        case .beginnerTone:
-            beginnerToneStep
-
-        case .summary:
-            summaryStep
+        .navigationBarBackButtonHidden(true)   // no back arrow to Home
+        .navigationDestination(isPresented: $showResults) {
+            TasteQuizResultsView(recommendations: recommendations)
+        }
+        .onChange(of: debouncer.debouncedText) {
+            let query = debouncer.debouncedText.trimmingCharacters(in: .whitespacesAndNewlines)
+            Task { await handleSearch(query: query) }
+        }
+        .task {
+            // Preload trending the first time view appears
+            if !trendingLoaded {
+                await loadTrending()
+            }
         }
     }
 }
 
-// MARK: - Step: Welcome
+// MARK: - Intro Step
 
 extension TasteQuizView {
-    private var welcomeStep: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            Text("Let’s find your next anime.")
-                .font(.largeTitle.bold())
-                .foregroundColor(Color.aniPrimaryText)
 
-            Text("First, tell us where you’re starting from.")
-                .font(.subheadline)
-                .foregroundColor(Color.aniSecondaryText)
+    private var introStep: some View {
+        VStack(spacing: 28) {
+            Spacer(minLength: 40)
 
-            Spacer().frame(height: 8)
+            VStack(spacing: 10) {
+                Text("Let’s Find Your Next Anime")
+                    .font(.largeTitle.bold())
+                    .foregroundColor(Color.aniPrimaryText)
+                    .multilineTextAlignment(.center)
 
-            VStack(spacing: 12) {
+                Text("We’ll ask a couple quick questions and then recommend anime that match your taste.")
+                    .font(.callout)
+                    .foregroundColor(Color.aniSecondaryText)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 24)
+            }
+
+            VStack(alignment: .leading, spacing: 18) {
+                Text("Have you watched anime before?")
+                    .font(.headline)
+                    .foregroundColor(Color.aniPrimaryText)
+
                 Button {
-                    audience = .experienced
-                    step = .pickAnime
-                    errorMessage = nil
+                    step = .returningPicker
                 } label: {
                     HStack {
                         VStack(alignment: .leading, spacing: 4) {
-                            Text("I’ve watched anime before")
-                                .font(.headline)
-                            Text("Recommend new shows based on what I already like.")
-                                .font(.subheadline)
+                            Text("Yes, I’ve watched anime")
+                                .font(.system(size: 16, weight: .semibold))
+                            Text("Recommend based on shows I already like.")
+                                .font(.caption)
                                 .foregroundColor(Color.aniSecondaryText)
                         }
                         Spacer()
@@ -218,791 +131,1011 @@ extension TasteQuizView {
                     }
                     .padding()
                     .background(Color.aniCardBackground)
-                    .cornerRadius(16)
+                    .cornerRadius(14)
                 }
 
                 Button {
-                    audience = .beginner
-                    step = .beginnerShows
-                    errorMessage = nil
+                    step = .newToAnime
                 } label: {
                     HStack {
                         VStack(alignment: .leading, spacing: 4) {
-                            Text("I’m new to anime")
-                                .font(.headline)
-                            Text("Match anime to the kind of shows I already enjoy.")
-                                .font(.subheadline)
+                            Text("No, I’m new to anime")
+                                .font(.system(size: 16, weight: .semibold))
+                            Text("Match me based on the shows and stories I already like.")
+                                .font(.caption)
                                 .foregroundColor(Color.aniSecondaryText)
                         }
                         Spacer()
-                        Image(systemName: "chevron.right")
-                            .foregroundColor(Color.aniSecondaryText)
-                    }
-                    .padding()
-                    .background(Color.aniCardBackground)
-                    .cornerRadius(16)
-                }
-            }
-
-            Spacer()
-        }
-    }
-}
-
-// MARK: - Step: Experienced – Pick Anime
-
-extension TasteQuizView {
-    private var experiencedPickAnimeStep: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            Text("Pick a few anime you like")
-                .font(.title2.bold())
-                .foregroundColor(Color.aniPrimaryText)
-
-            Text("Search and add up to \(maxLikedAnime) series you enjoyed. This teaches AniMatch your taste.")
-                .font(.subheadline)
-                .foregroundColor(Color.aniSecondaryText)
-
-            // Selected row
-            if !likedAnime.isEmpty {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        ForEach(likedAnime) { anime in
-                            HStack(spacing: 6) {
-                                Text(anime.title)
-                                    .font(.caption)
-                                    .lineLimit(1)
-                                Button {
-                                    likedAnime.removeAll { $0.id == anime.id }
-                                } label: {
-                                    Image(systemName: "xmark.circle.fill")
-                                        .font(.caption)
-                                }
-                            }
-                            .padding(.vertical, 6)
-                            .padding(.horizontal, 10)
-                            .background(Color.aniAccent)
-                            .foregroundColor(.white)
-                            .cornerRadius(12)
-                        }
-                    }
-                    .padding(.vertical, 4)
-                }
-            }
-
-            // Search bar
-            HStack {
-                TextField("Search anime by name…", text: $animeSearchQuery)
-                    .textInputAutocapitalization(.never)
-                    .disableAutocorrection(true)
-                    .padding(10)
-                    .background(Color.aniCardBackground)
-                    .cornerRadius(12)
-
-                Button {
-                    Task { await searchAnime() }
-                } label: {
-                    if isSearchingAnime {
-                        ProgressView()
-                            .tint(Color.aniAccent)
-                    } else {
-                        Image(systemName: "magnifyingglass")
+                        Image(systemName: "sparkles")
                             .foregroundColor(Color.aniAccent)
                     }
-                }
-                .disabled(animeSearchQuery.trimmingCharacters(in: .whitespaces).isEmpty || isSearchingAnime)
-            }
-
-            if let animeSearchError {
-                Text(animeSearchError)
-                    .font(.footnote)
-                    .foregroundColor(.red)
-            }
-
-            // Search results
-            if !animeSearchResults.isEmpty {
-                ScrollView {
-                    VStack(spacing: 10) {
-                        ForEach(animeSearchResults) { anime in
-                            HStack {
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(anime.title)
-                                        .font(.subheadline)
-                                        .foregroundColor(Color.aniPrimaryText)
-                                    if let genres = anime.genres, !genres.isEmpty {
-                                        Text(genres.joined(separator: " · "))
-                                            .font(.caption)
-                                            .foregroundColor(Color.aniSecondaryText)
-                                            .lineLimit(1)
-                                    }
-                                }
-                                Spacer()
-                                let alreadySelected = likedAnime.contains(where: { $0.id == anime.id })
-                                Button(alreadySelected ? "Added" : "Add") {
-                                    if !alreadySelected && likedAnime.count < maxLikedAnime {
-                                        likedAnime.append(anime)
-                                    }
-                                }
-                                .font(.caption)
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 6)
-                                .background(alreadySelected ? Color.aniSecondaryText.opacity(0.4) : Color.aniAccent)
-                                .foregroundColor(.white)
-                                .cornerRadius(999)
-                                .disabled(alreadySelected || likedAnime.count >= maxLikedAnime)
-                            }
-                            .padding(10)
-                            .background(Color.aniCardBackground)
-                            .cornerRadius(10)
-                        }
-                    }
+                    .padding()
+                    .background(Color.aniCardBackground)
+                    .cornerRadius(14)
                 }
             }
+            .padding(.horizontal, 20)
 
             Spacer()
 
-            Button {
-                if likedAnime.isEmpty {
-                    errorMessage = "Pick at least one anime you like so AniMatch knows your taste."
-                } else {
-                    errorMessage = nil
-                    step = .recMode
-                }
-            } label: {
-                Text("Continue")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity, minHeight: 50)
-                    .foregroundColor(.white)
-                    .background(likedAnime.isEmpty ? Color.aniAccent.opacity(0.4) : Color.aniAccent)
-                    .cornerRadius(14)
+            if let error = errorMessage {
+                Text(error)
+                    .font(.footnote)
+                    .foregroundColor(.red)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 20)
             }
-            .disabled(likedAnime.isEmpty)
+        }
+    }
+}
+
+// MARK: - Returning Anime Fans: Picker Step
+
+extension TasteQuizView {
+
+    /// Main picker step for users who already watch anime.
+    private var returningAnimePickerStep: some View {
+        VStack(spacing: 12) {
+
+            // Header
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Pick a Few Anime You Like")
+                    .font(.title.bold())
+                    .foregroundColor(Color.aniPrimaryText)
+
+                Text("Choose 3–5 shows that match your taste. We’ll learn your vibe and recommend similar (or slightly new) picks.")
+                    .font(.callout)
+                    .foregroundColor(Color.aniSecondaryText)
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 8)
+
+            // Search bar
+            searchBarReturning
+                .padding(.horizontal, 20)
+
+            // Content
+            if isSearching {
+                searchResultsSection
+            } else {
+                ScrollView(showsIndicators: false) {
+                    VStack(alignment: .leading, spacing: 24) {
+
+                        if !trending.isEmpty {
+                            trendingSection
+                        }
+
+                        beginnerEssentialsSection
+                        shonenPowerhousesSection
+                        criticallyAcclaimedSection
+                        isekaiFantasySection
+                        comedyFeelGoodSection
+                        darkIntenseSection
+
+                        Spacer(minLength: 80)
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.top, 8)
+                }
+            }
+
+            // Sticky footer
+            footerReturning
         }
     }
 
-    private func searchAnime() async {
-        let trimmed = animeSearchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return }
+    // MARK: Search bar for returning flow
+
+    private var searchBarReturning: some View {
+        HStack(spacing: 10) {
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass")
+                    .foregroundColor(Color.aniSecondaryText)
+
+                TextField("Search anime (e.g. Naruto, Jujutsu Kaisen)…", text: $debouncer.text)
+                    .textInputAutocapitalization(.never)
+                    .disableAutocorrection(true)
+            }
+            .padding(10)
+            .background(Color.aniCardBackground)
+            .cornerRadius(12)
+
+            if !debouncer.text.isEmpty {
+                Button {
+                    debouncer.text = ""
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundColor(Color.aniSecondaryText)
+                        .font(.title3)
+                }
+            }
+        }
+    }
+
+    // MARK: Search results list
+
+    private var searchResultsSection: some View {
+        ZStack {
+            Color.aniBackground.ignoresSafeArea()
+
+            if isGenerating {
+                ProgressView("Searching anime…")
+                    .foregroundColor(Color.aniPrimaryText)
+            } else if searchResults.isEmpty {
+                VStack(spacing: 10) {
+                    Text("No Results")
+                        .font(.headline)
+                        .foregroundColor(Color.aniPrimaryText)
+                    Text("Try a different title or spelling.")
+                        .font(.caption)
+                        .foregroundColor(Color.aniSecondaryText)
+                }
+            } else {
+                ScrollView(showsIndicators: false) {
+                    LazyVStack(spacing: 12) {
+                        ForEach(searchResults) { anime in
+                            let seed = TasteSeed.fromAnime(anime)
+                            TasteAnimeRow(anime: anime,
+                                          isSelected: selectedSeeds.contains(seed)) {
+                                toggleSeed(seed)
+                            }
+                        }
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.top, 8)
+                    .padding(.bottom, 80)
+                }
+            }
+        }
+    }
+
+    // MARK: Footer
+
+    private var footerReturning: some View {
+        VStack(spacing: 8) {
+            Text("\(selectedSeeds.count) of \(minSelectedShows)–\(maxSelectedShows) selected")
+                .font(.caption)
+                .foregroundColor(
+                    canContinueReturning ? Color.aniSecondaryText : Color.red.opacity(0.8)
+                )
+
+            Button {
+                Task { await generateForReturningUsers() }
+            } label: {
+                HStack {
+                    if isGenerating {
+                        ProgressView()
+                            .tint(.white)
+                    }
+                    Text(isGenerating ? "Finding your matches…" : "See My Matches")
+                        .font(.headline)
+                }
+                .frame(maxWidth: .infinity)
+                .padding()
+                .background(canContinueReturning && !isGenerating
+                            ? Color.aniAccent
+                            : Color.aniAccent.opacity(0.4))
+                .foregroundColor(.white)
+                .cornerRadius(14)
+            }
+            .disabled(!canContinueReturning || isGenerating)
+        }
+        .padding(.horizontal, 20)
+        .padding(.bottom, 16)
+        .background(
+            Color.aniBackground
+                .opacity(0.98)
+                .ignoresSafeArea(edges: .bottom)
+        )
+    }
+
+    // MARK: - Sections (curated)
+
+    private var beginnerEssentialsSection: some View {
+        TasteSeedSection(
+            title: "Beginner Essentials",
+            subtitle: "Perfect if you’re still getting into anime.",
+            seeds: TasteSeedLibrary.beginnerEssentials,
+            selected: selectedSeeds,
+            onToggle: toggleSeed
+        )
+    }
+
+    private var shonenPowerhousesSection: some View {
+        TasteSeedSection(
+            title: "Shonen Powerhouses",
+            subtitle: "Big, hype battle shows everyone talks about.",
+            seeds: TasteSeedLibrary.shonenPowerhouses,
+            selected: selectedSeeds,
+            onToggle: toggleSeed
+        )
+    }
+
+    private var criticallyAcclaimedSection: some View {
+        TasteSeedSection(
+            title: "Critically Acclaimed Must-Watch",
+            subtitle: "Peak storytelling and fan-favorites.",
+            seeds: TasteSeedLibrary.criticallyAcclaimed,
+            selected: selectedSeeds,
+            onToggle: toggleSeed
+        )
+    }
+
+    private var isekaiFantasySection: some View {
+        TasteSeedSection(
+            title: "Isekai & Fantasy Hits",
+            subtitle: "Reincarnation, other worlds, and magic adventures.",
+            seeds: TasteSeedLibrary.isekaiFantasy,
+            selected: selectedSeeds,
+            onToggle: toggleSeed
+        )
+    }
+
+    private var comedyFeelGoodSection: some View {
+        TasteSeedSection(
+            title: "Comedy & Feel-Good",
+            subtitle: "Light, funny, and cozy energy.",
+            seeds: TasteSeedLibrary.comedyFeelGood,
+            selected: selectedSeeds,
+            onToggle: toggleSeed
+        )
+    }
+
+    private var darkIntenseSection: some View {
+        TasteSeedSection(
+            title: "Dark, Intense & Emotional",
+            subtitle: "High stakes, heavy themes, big emotions.",
+            seeds: TasteSeedLibrary.darkIntense,
+            selected: selectedSeeds,
+            onToggle: toggleSeed
+        )
+    }
+
+    private var trendingSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Trending Now")
+                .font(.title3.weight(.semibold))
+                .foregroundColor(Color.aniPrimaryText)
+
+            Text("Popular right now across anime fans.")
+                .font(.footnote)
+                .foregroundColor(Color.aniSecondaryText)
+
+            LazyVGrid(columns: [GridItem(.flexible()),
+                                 GridItem(.flexible())],
+                      spacing: 14) {
+
+                ForEach(trending) { anime in
+                    let seed = TasteSeed.fromAnime(anime)
+                    TasteAnimeGridCard(
+                        anime: anime,
+                        isSelected: selectedSeeds.contains(seed)
+                    ) {
+                        toggleSeed(seed)
+                    }
+                }
+            }
+        }
+    }
+
+    // MARK: - Helpers
+
+    private func toggleSeed(_ seed: TasteSeed) {
+        if selectedSeeds.contains(seed) {
+            selectedSeeds.removeAll { $0 == seed }
+        } else {
+            guard selectedSeeds.count < maxSelectedShows else { return }
+            selectedSeeds.append(seed)
+        }
+    }
+}
+
+// MARK: - New to Anime Flow
+
+extension TasteQuizView {
+
+    private var newToAnimeStep: some View {
+        VStack(spacing: 16) {
+
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 24) {
+
+                    Text("Tell Us What You’re Into")
+                        .font(.title.bold())
+                        .foregroundColor(Color.aniPrimaryText)
+                        .padding(.top, 12)
+
+                    // Q1: Show types
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("What kind of shows do you normally watch?")
+                            .font(.headline)
+                            .foregroundColor(Color.aniPrimaryText)
+
+                        Text("Pick a few that match your usual taste.")
+                            .font(.caption)
+                            .foregroundColor(Color.aniSecondaryText)
+
+                        FlexibleChipGroup(
+                            options: NewUserOptions.showTypes,
+                            selected: $selectedShowTypes
+                        )
+                    }
+
+                    // Q2: Story vibe
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("What kind of story sounds most interesting right now?")
+                            .font(.headline)
+                            .foregroundColor(Color.aniPrimaryText)
+
+                        FlexibleChipGroup(
+                            options: NewUserOptions.storyVibes,
+                            selected: $selectedStoryVibes
+                        )
+                    }
+
+                    // Q3: Tone / mood
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("What tone are you in the mood for?")
+                            .font(.headline)
+                            .foregroundColor(Color.aniPrimaryText)
+
+                        FlexibleChipGroup(
+                            options: NewUserOptions.tones,
+                            selected: $selectedTones
+                        )
+                    }
+
+                    if let error = errorMessage {
+                        Text(error)
+                            .font(.footnote)
+                            .foregroundColor(.red)
+                    }
+
+                    Spacer(minLength: 80)
+                }
+                .padding(.horizontal, 20)
+                .padding(.top, 4)
+            }
+
+            // Footer
+            VStack(spacing: 8) {
+                Button {
+                    Task { await generateForNewUsers() }
+                } label: {
+                    HStack {
+                        if isGenerating {
+                            ProgressView()
+                                .tint(.white)
+                        }
+                        Text(isGenerating ? "Finding your matches…" : "See My Matches")
+                            .font(.headline)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding()
+                    .background(canContinueNew && !isGenerating
+                                ? Color.aniAccent
+                                : Color.aniAccent.opacity(0.4))
+                    .foregroundColor(.white)
+                    .cornerRadius(14)
+                }
+                .disabled(!canContinueNew || isGenerating)
+
+                Text("We’ll recommend beginner-friendly anime that match your vibe.")
+                    .font(.caption2)
+                    .foregroundColor(Color.aniSecondaryText)
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 16)
+            .background(
+                Color.aniBackground
+                    .opacity(0.98)
+                    .ignoresSafeArea(edges: .bottom)
+            )
+        }
+    }
+}
+
+// MARK: - Data / Networking Logic
+
+extension TasteQuizView {
+
+    private func loadTrending() async {
+        do {
+            let response: JikanAnimeResponse = try await JikanService.shared.fetch(.topAnime)
+            let animes = response.data.map { Anime.fromJikan($0) }
+            await MainActor.run {
+                self.trending = Array(animes.prefix(20))
+                self.trendingLoaded = true
+            }
+        } catch {
+            print("Failed to load trending anime:", error)
+        }
+    }
+
+    private func handleSearch(query: String) async {
+        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.isEmpty {
+            await MainActor.run {
+                self.isSearching = false
+                self.searchResults = []
+            }
+            return
+        }
 
         await MainActor.run {
-            isSearchingAnime = true
-            animeSearchError = nil
+            self.isSearching = true
+            self.isGenerating = true
+            self.errorMessage = nil
         }
 
         do {
-            let response: JikanAnimeResponse = try await JikanService.shared.searchAnime(query: trimmed)
+            let response = try await JikanService.shared.searchAnime(query: trimmed)
             let mapped = response.data.map { Anime.fromJikan($0) }
-
             await MainActor.run {
-                self.animeSearchResults = mapped
-                self.isSearchingAnime = false
+                self.searchResults = mapped
+                self.isGenerating = false
             }
         } catch {
+            print("Search error:", error)
             await MainActor.run {
-                self.animeSearchError = "Couldn’t search right now. Please try again."
-                self.isSearchingAnime = false
+                self.errorMessage = "Couldn’t fetch search results. Try again."
+                self.isGenerating = false
+            }
+        }
+    }
+
+    // Returning users: build profile from seeds + fetch matches
+
+    private func generateForReturningUsers() async {
+        guard canContinueReturning, !isGenerating else { return }
+
+        await MainActor.run {
+            isGenerating = true
+            errorMessage = nil
+        }
+
+        // Aggregate genres/themes/demographics from selected seeds
+        var genres = Set<String>()
+        var themes = Set<String>()
+        var demos  = Set<String>()
+
+        for seed in selectedSeeds {
+            genres.formUnion(seed.genres)
+            themes.formUnion(seed.themes)
+            if let d = seed.demographic {
+                demos.insert(d)
+            }
+        }
+
+        // Update persistent profile
+        let profile = TasteProfileStore.shared.applySelections(
+            genres: genres,
+            themes: themes,
+            demographics: demos
+        )
+
+        // Use top keywords from profile to query Jikan
+        let keywords = profile.topKeywords(limit: 6)
+        if keywords.isEmpty {
+            await MainActor.run {
+                self.errorMessage = "We couldn’t read your taste. Try picking different shows."
+                self.isGenerating = false
+            }
+            return
+        }
+
+        await fetchRecommendations(using: profile, keywords: keywords)
+    }
+
+    // New users: map their choices into a "virtual" profile and reuse same pipeline
+
+    private func generateForNewUsers() async {
+        guard canContinueNew, !isGenerating else { return }
+
+        await MainActor.run {
+            isGenerating = true
+            errorMessage = nil
+        }
+
+        // Map “normal show” choices into pseudo anime genres/themes
+        var genres = Set<String>()
+        var themes = Set<String>()
+        var demos  = Set<String>()
+
+        // Show types → coarse genres
+        for choice in selectedShowTypes {
+            switch choice {
+            case "Action / Superhero":
+                genres.formUnion(["Action", "Shounen"])
+            case "Romance / Drama":
+                genres.formUnion(["Romance", "Drama"])
+            case "Comedy / Sitcom":
+                genres.formUnion(["Comedy", "Slice of Life"])
+            case "Sci-Fi / Fantasy":
+                genres.formUnion(["Sci-Fi", "Fantasy"])
+            case "Mystery / Thriller":
+                genres.formUnion(["Mystery", "Suspense"])
+            case "Slice of Life / Chill":
+                genres.formUnion(["Slice of Life"])
+            case "Horror / Supernatural":
+                genres.formUnion(["Horror", "Supernatural"])
+            default:
+                break
+            }
+        }
+
+        // Story vibes → themes
+        for vibe in selectedStoryVibes {
+            switch vibe {
+            case "Big adventure with a journey":
+                themes.insert("Adventure")
+            case "Character becoming stronger over time":
+                themes.insert("Training Arc")
+                genres.insert("Shounen")
+            case "Cozy everyday life":
+                themes.insert("Iyashikei")
+                genres.insert("Slice of Life")
+            case "Emotional, dramatic story":
+                themes.insert("Drama")
+            case "Romantic tension and relationships":
+                themes.insert("Romance")
+            case "Dark mystery or psychological":
+                themes.insert("Psychological")
+                themes.insert("Mystery")
+            case "Exploring a sci-fi world":
+                genres.insert("Sci-Fi")
+                themes.insert("Space")
+            default:
+                break
+            }
+        }
+
+        // Tone
+        for tone in selectedTones {
+            switch tone {
+            case "Light & fun":
+                themes.insert("Gag Humor")
+            case "Balanced mix":
+                break
+            case "Dark & intense":
+                themes.insert("Gore")
+                themes.insert("Suspense")
+            case "Emotional / tearjerker":
+                themes.insert("Tragedy")
+                themes.insert("Drama")
+            case "Slow & thoughtful":
+                themes.insert("Psychological")
+            default:
+                break
+            }
+        }
+
+        var profile = TasteProfile.empty
+        profile.applySelections(genres: genres, themes: themes, demographics: demos)
+        TasteProfileStore.shared.save(profile)
+
+        let keywords = profile.topKeywords(limit: 6)
+        if keywords.isEmpty {
+            await MainActor.run {
+                self.errorMessage = "We couldn’t understand your taste. Try selecting a few more options."
+                self.isGenerating = false
+            }
+            return
+        }
+
+        await fetchRecommendations(using: profile, keywords: keywords)
+    }
+
+    // Shared recommendation fetch
+
+    private func fetchRecommendations(using profile: TasteProfile, keywords: [String]) async {
+        do {
+            let jikanResults = try await JikanService.shared.searchAnime(keywords: keywords)
+            var mapped = jikanResults.map { Anime.fromJikan($0) }
+
+            // Sort by taste score, then MAL score, then year
+            mapped = mapped.sorted { a, b in
+                let sa = profile.score(for: a)
+                let sb = profile.score(for: b)
+                if sa != sb { return sa > sb }
+
+                let ma = a.malScore ?? 0
+                let mb = b.malScore ?? 0
+                if ma != mb { return ma > mb }
+
+                let ya = a.airYear ?? 0
+                let yb = b.airYear ?? 0
+                return ya > yb
+            }
+
+            let top = Array(mapped.prefix(30))
+
+            await MainActor.run {
+                self.recommendations = top
+                self.isGenerating = false
+                self.showResults = true
+            }
+        } catch {
+            print("TasteQuizView recommendation error:", error)
+            await MainActor.run {
+                self.errorMessage = "We couldn’t fetch matches right now. Please try again."
+                self.isGenerating = false
             }
         }
     }
 }
 
-// MARK: - Step: Experienced – Recommendation Mode
+// MARK: - Supporting Types for Returning Flow
 
-extension TasteQuizView {
-    private var recModeStep: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            Text("What kind of recommendations do you want?")
-                .font(.title2.bold())
-                .foregroundColor(Color.aniPrimaryText)
+/// Simple seed object that represents a show choice in the quiz.
+/// It can come from a curated list OR from Jikan search / trending.
+struct TasteSeed: Identifiable, Hashable {
+    let id: String
+    let title: String
+    let genres: [String]
+    let themes: [String]
+    let demographic: String?
 
-            Text("We’ll start from the anime you picked and then either stay close, gently expand, or push you outside your comfort zone.")
-                .font(.subheadline)
-                .foregroundColor(Color.aniSecondaryText)
-
-            VStack(spacing: 12) {
-                recModeButton(
-                    mode: .familiar,
-                    title: "Keep it familiar",
-                    subtitle: "Stay close to the shows you already love."
-                )
-                recModeButton(
-                    mode: .expand,
-                    title: "Similar but new",
-                    subtitle: "Same vibe, but different genres and twists."
-                )
-                recModeButton(
-                    mode: .explore,
-                    title: "Outside my comfort zone",
-                    subtitle: "Things you probably wouldn’t click yourself, but still fit pieces of your taste."
-                )
-            }
-
-            Spacer()
-
-            Button {
-                if recommendationMode == nil {
-                    errorMessage = "Pick one of the options above to continue."
-                } else {
-                    errorMessage = nil
-                    step = .vibe
-                }
-            } label: {
-                Text("Continue")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity, minHeight: 50)
-                    .foregroundColor(.white)
-                    .background(recommendationMode == nil ? Color.aniAccent.opacity(0.4) : Color.aniAccent)
-                    .cornerRadius(14)
-            }
-            .disabled(recommendationMode == nil)
-        }
+    static func == (lhs: TasteSeed, rhs: TasteSeed) -> Bool {
+        lhs.id == rhs.id
     }
 
-    private func recModeButton(mode: RecommendationMode, title: String, subtitle: String) -> some View {
-        let isSelected = recommendationMode == mode
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(id)
+    }
 
-        return Button {
-            recommendationMode = mode
-        } label: {
-            HStack {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(title)
-                        .font(.headline)
-                    Text(subtitle)
-                        .font(.subheadline)
-                        .foregroundColor(Color.aniSecondaryText)
+    static func fromAnime(_ anime: Anime) -> TasteSeed {
+        TasteSeed(
+            id: anime.id,
+            title: anime.title,
+            genres: anime.genres ?? [],
+            themes: anime.themes ?? [],
+            demographic: nil
+        )
+    }
+}
+
+/// Curated sections for returning users.
+enum TasteSeedLibrary {
+
+    static let beginnerEssentials: [TasteSeed] = [
+        TasteSeed(id: "spyxfamily", title: "Spy x Family",
+                  genres: ["Comedy", "Action"], themes: ["Family"], demographic: "Shounen"),
+        TasteSeed(id: "haikyuu", title: "Haikyuu!!",
+                  genres: ["Sports"], themes: ["Team Sports", "Friendship"], demographic: "Shounen"),
+        TasteSeed(id: "yourlieinapril", title: "Your Lie in April",
+                  genres: ["Drama", "Romance"], themes: ["Music", "Tragedy"], demographic: "Shounen"),
+        TasteSeed(id: "violetevergarden", title: "Violet Evergarden",
+                  genres: ["Drama"], themes: ["War", "Tragedy"], demographic: "Shoujo"),
+        TasteSeed(id: "horimiya", title: "Horimiya",
+                  genres: ["Romance"], themes: ["School"], demographic: "Shounen"),
+        TasteSeed(id: "komisan", title: "Komi Can’t Communicate",
+                  genres: ["Comedy", "Slice of Life"], themes: ["School"], demographic: "Shounen"),
+        TasteSeed(id: "promisedneverland", title: "The Promised Neverland (S1)",
+                  genres: ["Horror", "Mystery"], themes: ["Survival"], demographic: "Shounen"),
+        TasteSeed(id: "blueexorcist", title: "Blue Exorcist",
+                  genres: ["Action", "Supernatural"], themes: ["Exorcism"], demographic: "Shounen"),
+        TasteSeed(id: "bluelock", title: "Blue Lock",
+                  genres: ["Sports"], themes: ["High Stakes Game"], demographic: "Shounen"),
+        TasteSeed(id: "aot", title: "Attack on Titan",
+                  genres: ["Action"], themes: ["War", "Survival"], demographic: "Shounen")
+    ]
+
+    static let shonenPowerhouses: [TasteSeed] = [
+        TasteSeed(id: "naruto", title: "Naruto",
+                  genres: ["Action"], themes: ["Ninja", "Training Arc"], demographic: "Shounen"),
+        TasteSeed(id: "onepiece", title: "One Piece",
+                  genres: ["Action", "Adventure"], themes: ["Pirates", "Adventure"], demographic: "Shounen"),
+        TasteSeed(id: "bleach", title: "Bleach",
+                  genres: ["Action", "Supernatural"], themes: ["Shinigami"], demographic: "Shounen"),
+        TasteSeed(id: "demonslayer", title: "Demon Slayer",
+                  genres: ["Action"], themes: ["Demons"], demographic: "Shounen"),
+        TasteSeed(id: "jjk", title: "Jujutsu Kaisen",
+                  genres: ["Action", "Supernatural"], themes: ["Curses"], demographic: "Shounen"),
+        TasteSeed(id: "mha", title: "My Hero Academia",
+                  genres: ["Action"], themes: ["Super Power", "School"], demographic: "Shounen"),
+        TasteSeed(id: "sololeveling", title: "Solo Leveling",
+                  genres: ["Action", "Fantasy"], themes: ["Overpowered MC"], demographic: "Seinen"),
+        TasteSeed(id: "kaijuno8", title: "Kaiju No. 8",
+                  genres: ["Action"], themes: ["Monsters"], demographic: "Shounen"),
+        TasteSeed(id: "mashle", title: "Mashle",
+                  genres: ["Comedy", "Fantasy"], themes: ["Magic School"], demographic: "Shounen"),
+        TasteSeed(id: "blackclover", title: "Black Clover",
+                  genres: ["Action", "Fantasy"], themes: ["Magic", "Underdog"], demographic: "Shounen"),
+        TasteSeed(id: "tokyorevengers", title: "Tokyo Revengers",
+                  genres: ["Action"], themes: ["Delinquents", "Time Travel"], demographic: "Shounen")
+    ]
+
+    static let criticallyAcclaimed: [TasteSeed] = [
+        TasteSeed(id: "hxh", title: "Hunter x Hunter",
+                  genres: ["Action", "Adventure"], themes: ["Coming of Age"], demographic: "Shounen"),
+        TasteSeed(id: "deathnote", title: "Death Note",
+                  genres: ["Mystery", "Supernatural"], themes: ["Psychological"], demographic: "Shounen"),
+        TasteSeed(id: "fmab", title: "Fullmetal Alchemist: Brotherhood",
+                  genres: ["Action", "Adventure"], themes: ["Alchemy", "War"], demographic: "Shounen"),
+        TasteSeed(id: "steinsgate", title: "Steins;Gate",
+                  genres: ["Sci-Fi"], themes: ["Time Travel"], demographic: "Seinen"),
+        TasteSeed(id: "codegeass", title: "Code Geass",
+                  genres: ["Action"], themes: ["Mecha", "War", "Strategy Game"], demographic: "Seinen"),
+        TasteSeed(id: "monster", title: "Monster",
+                  genres: ["Mystery", "Psychological"], themes: ["Crime"], demographic: "Seinen"),
+        TasteSeed(id: "cyberpunk", title: "Cyberpunk: Edgerunners",
+                  genres: ["Action", "Sci-Fi"], themes: ["Cyberpunk"], demographic: "Seinen"),
+        TasteSeed(id: "vivy", title: "Vivy: Fluorite Eye’s Song",
+                  genres: ["Sci-Fi"], themes: ["AI", "Time Travel"], demographic: "Seinen"),
+        TasteSeed(id: "erased", title: "Erased",
+                  genres: ["Mystery"], themes: ["Time Travel"], demographic: "Seinen"),
+        TasteSeed(id: "eightySix", title: "86 -Eighty Six-",
+                  genres: ["Action"], themes: ["War", "Mecha"], demographic: "Seinen")
+    ]
+
+    static let isekaiFantasy: [TasteSeed] = [
+        TasteSeed(id: "sao", title: "Sword Art Online",
+                  genres: ["Action", "Fantasy"], themes: ["Video Game"], demographic: "Shounen"),
+        TasteSeed(id: "rezero", title: "Re:Zero",
+                  genres: ["Fantasy"], themes: ["Isekai", "Time Travel"], demographic: "Seinen"),
+        TasteSeed(id: "overlord", title: "Overlord",
+                  genres: ["Fantasy"], themes: ["Isekai"], demographic: "Seinen"),
+        TasteSeed(id: "slime", title: "That Time I Got Reincarnated as a Slime",
+                  genres: ["Fantasy"], themes: ["Reincarnation"], demographic: "Shounen"),
+        TasteSeed(id: "konosuba", title: "KonoSuba",
+                  genres: ["Comedy", "Fantasy"], themes: ["Isekai"], demographic: "Seinen"),
+        TasteSeed(id: "eminence", title: "The Eminence in Shadow",
+                  genres: ["Action", "Fantasy"], themes: ["Isekai"], demographic: "Seinen"),
+        TasteSeed(id: "danmachi", title: "Is It Wrong to Try to Pick Up Girls in a Dungeon?",
+                  genres: ["Fantasy"], themes: ["Dungeon"], demographic: "Shounen"),
+        TasteSeed(id: "mushoku", title: "Jobless Reincarnation",
+                  genres: ["Fantasy"], themes: ["Reincarnation"], demographic: "Seinen")
+    ]
+
+    static let comedyFeelGood: [TasteSeed] = [
+        TasteSeed(id: "saiki", title: "The Disastrous Life of Saiki K.",
+                  genres: ["Comedy"], themes: ["Super Power"], demographic: "Shounen"),
+        TasteSeed(id: "gintama", title: "Gintama",
+                  genres: ["Comedy"], themes: ["Parody"], demographic: "Shounen"),
+        TasteSeed(id: "nichijou", title: "Nichijou",
+                  genres: ["Comedy"], themes: ["Slice of Life"], demographic: "Shounen"),
+        TasteSeed(id: "bocchi", title: "Bocchi the Rock!",
+                  genres: ["Music", "Slice of Life"], themes: ["Band"], demographic: "Seinen"),
+        TasteSeed(id: "grandblue", title: "Grand Blue",
+                  genres: ["Comedy"], themes: ["College"], demographic: "Seinen"),
+        TasteSeed(id: "kon", title: "K-On!",
+                  genres: ["Music", "Slice of Life"], themes: ["School", "Band"], demographic: "Seinen")
+    ]
+
+    static let darkIntense: [TasteSeed] = [
+        TasteSeed(id: "aot_dark", title: "Attack on Titan",
+                  genres: ["Action"], themes: ["War", "Survival"], demographic: "Shounen"),
+        TasteSeed(id: "tokyoghoul", title: "Tokyo Ghoul",
+                  genres: ["Horror"], themes: ["Supernatural"], demographic: "Seinen"),
+        TasteSeed(id: "parasyte", title: "Parasyte",
+                  genres: ["Horror"], themes: ["Body Horror"], demographic: "Seinen"),
+        TasteSeed(id: "madeinabyss", title: "Made in Abyss",
+                  genres: ["Adventure"], themes: ["Exploration", "Dark"], demographic: "Seinen"),
+        TasteSeed(id: "hellsparadise", title: "Hell’s Paradise",
+                  genres: ["Action"], themes: ["Survival"], demographic: "Shounen"),
+        TasteSeed(id: "chainsawman", title: "Chainsaw Man",
+                  genres: ["Action"], themes: ["Gore", "Devils"], demographic: "Shounen")
+    ]
+}
+
+// MARK: - New User Choice Options
+
+enum NewUserOptions {
+    static let showTypes: [String] = [
+        "Action / Superhero",
+        "Romance / Drama",
+        "Comedy / Sitcom",
+        "Sci-Fi / Fantasy",
+        "Mystery / Thriller",
+        "Slice of Life / Chill",
+        "Horror / Supernatural"
+    ]
+
+    static let storyVibes: [String] = [
+        "Big adventure with a journey",
+        "Character becoming stronger over time",
+        "Cozy everyday life",
+        "Emotional, dramatic story",
+        "Romantic tension and relationships",
+        "Dark mystery or psychological",
+        "Exploring a sci-fi world"
+    ]
+
+    static let tones: [String] = [
+        "Light & fun",
+        "Balanced mix",
+        "Dark & intense",
+        "Emotional / tearjerker",
+        "Slow & thoughtful"
+    ]
+}
+
+// MARK: - Reusable UI Components
+
+/// Horizontal section for curated seeds
+struct TasteSeedSection: View {
+    let title: String
+    let subtitle: String
+    let seeds: [TasteSeed]
+    let selected: [TasteSeed]
+    let onToggle: (TasteSeed) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title)
+                .font(.title3.weight(.semibold))
+                .foregroundColor(Color.aniPrimaryText)
+
+            Text(subtitle)
+                .font(.footnote)
+                .foregroundColor(Color.aniSecondaryText)
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 10) {
+                    ForEach(seeds) { seed in
+                        let isSelected = selected.contains(seed)
+                        TasteSeedChip(seed: seed, isSelected: isSelected) {
+                            onToggle(seed)
+                        }
+                    }
                 }
-                Spacer()
-                if isSelected {
-                    Image(systemName: "checkmark.circle.fill")
+                .padding(.vertical, 4)
+            }
+        }
+    }
+}
+
+/// Chip-like card for a seed show
+struct TasteSeedChip: View {
+    let seed: TasteSeed
+    let isSelected: Bool
+    let onTap: () -> Void
+
+    var body: some View {
+        Button(action: onTap) {
+            HStack(alignment: .center, spacing: 6) {
+                // Simple "poster" stub: first letter
+                ZStack {
+                    RoundedRectangle(cornerRadius: 6)
+                        .fill(Color.aniCardBackground.opacity(0.9))
+                        .frame(width: 30, height: 40)
+                    Text(String(seed.title.prefix(1)))
+                        .font(.headline)
                         .foregroundColor(Color.aniAccent)
                 }
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(seed.title)
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundColor(isSelected ? .white : Color.aniPrimaryText)
+                        .lineLimit(2)
+
+                    if !seed.genres.isEmpty {
+                        Text(seed.genres.prefix(2).joined(separator: " • "))
+                            .font(.caption2)
+                            .foregroundColor(isSelected ? .white.opacity(0.9) : Color.aniSecondaryText)
+                    }
+                }
+
+                Spacer(minLength: 0)
             }
-            .padding()
-            .background(Color.aniCardBackground)
-            .overlay(
-                RoundedRectangle(cornerRadius: 16)
-                    .stroke(isSelected ? Color.aniAccent : Color.clear, lineWidth: 2)
+            .padding(.vertical, 8)
+            .padding(.horizontal, 10)
+            .background(
+                RoundedRectangle(cornerRadius: 12)
+                    .fill(isSelected ? Color.aniAccent : Color.aniCardBackground)
             )
-            .cornerRadius(16)
+            .overlay(
+                RoundedRectangle(cornerRadius: 12)
+                    .stroke(
+                        isSelected ? Color.clear : Color.aniAccent.opacity(0.5),
+                        lineWidth: 1
+                    )
+            )
+            .shadow(color: isSelected ? Color.aniAccent.opacity(0.2) : .clear,
+                    radius: 6, x: 0, y: 3)
         }
         .buttonStyle(.plain)
     }
 }
 
-// MARK: - Step: Experienced – Vibe & Pacing
+/// Grid card for trending anime (like mini poster)
+struct TasteAnimeGridCard: View {
+    let anime: Anime
+    let isSelected: Bool
+    let onTap: () -> Void
 
-extension TasteQuizView {
-    private var vibeStep: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            Text("What are you in the mood for tonight?")
-                .font(.title2.bold())
-                .foregroundColor(Color.aniPrimaryText)
-
-            // Tonight vibe
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Pick the vibe")
-                    .font(.headline)
-                    .foregroundColor(Color.aniPrimaryText)
-
-                FlowChipGrid(
-                    options: tonightVibeOptions,
-                    selected: Binding(
-                        get: { tonightVibe.map { Set([$0]) } ?? [] },
-                        set: { newSet in
-                            tonightVibe = newSet.first
+    var body: some View {
+        Button(action: onTap) {
+            VStack(alignment: .leading, spacing: 6) {
+                AsyncImage(url: URL(string: anime.imageUrl)) { phase in
+                    switch phase {
+                    case .success(let img):
+                        img.resizable().scaledToFill()
+                    case .empty:
+                        ZStack {
+                            Color.aniCardBackground
+                            ProgressView()
                         }
-                    )
-                )
-            }
-
-            // Pacing
-            VStack(alignment: .leading, spacing: 8) {
-                Text("And the pacing?")
-                    .font(.headline)
-                    .foregroundColor(Color.aniPrimaryText)
-
-                FlowChipGrid(
-                    options: pacingOptions,
-                    selected: Binding(
-                        get: { pacingPreference.map { Set([$0]) } ?? [] },
-                        set: { newSet in
-                            pacingPreference = newSet.first
-                        }
-                    )
-                )
-            }
-
-            Spacer()
-
-            Button {
-                if tonightVibe == nil {
-                    errorMessage = "Pick at least a vibe so AniMatch knows what you feel like watching."
-                } else {
-                    errorMessage = nil
-                    step = .summary
-                }
-            } label: {
-                Text("Continue")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity, minHeight: 50)
-                    .foregroundColor(.white)
-                    .background(tonightVibe == nil ? Color.aniAccent.opacity(0.4) : Color.aniAccent)
-                    .cornerRadius(14)
-            }
-            .disabled(tonightVibe == nil)
-        }
-    }
-}
-
-// MARK: - Beginner Flow
-
-extension TasteQuizView {
-    private var beginnerShowsStep: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            Text("What kind of shows do you normally watch?")
-                .font(.title2.bold())
-                .foregroundColor(Color.aniPrimaryText)
-
-            Text("This helps us map your existing taste into anime.")
-                .font(.subheadline)
-                .foregroundColor(Color.aniSecondaryText)
-
-            FlowChipGrid(
-                options: realWorldOptions,
-                selected: $realWorldShowTypes
-            )
-
-            Spacer()
-
-            Button {
-                if realWorldShowTypes.isEmpty {
-                    errorMessage = "Pick at least one type of show you usually enjoy."
-                } else {
-                    errorMessage = nil
-                    step = .beginnerStory
-                }
-            } label: {
-                Text("Continue")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity, minHeight: 50)
-                    .foregroundColor(.white)
-                    .background(realWorldShowTypes.isEmpty ? Color.aniAccent.opacity(0.4) : Color.aniAccent)
-                    .cornerRadius(14)
-            }
-            .disabled(realWorldShowTypes.isEmpty)
-        }
-    }
-
-    private var beginnerStoryStep: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            Text("What kind of story sounds fun right now?")
-                .font(.title2.bold())
-                .foregroundColor(Color.aniPrimaryText)
-
-            FlowChipGrid(
-                options: storyVibeOptions,
-                selected: $storyVibes
-            )
-
-            Spacer()
-
-            Button {
-                if storyVibes.isEmpty {
-                    errorMessage = "Pick at least one story vibe."
-                } else {
-                    errorMessage = nil
-                    step = .beginnerTone
-                }
-            } label: {
-                Text("Continue")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity, minHeight: 50)
-                    .foregroundColor(.white)
-                    .background(storyVibes.isEmpty ? Color.aniAccent.opacity(0.4) : Color.aniAccent)
-                    .cornerRadius(14)
-            }
-            .disabled(storyVibes.isEmpty)
-        }
-    }
-
-    private var beginnerToneStep: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            Text("What tone do you want the anime to have?")
-                .font(.title2.bold())
-                .foregroundColor(Color.aniPrimaryText)
-
-            FlowChipGrid(
-                options: toneOptions,
-                selected: $toneChoices
-            )
-
-            Spacer()
-
-            Button {
-                if toneChoices.isEmpty {
-                    errorMessage = "Pick at least one tone."
-                } else {
-                    errorMessage = nil
-                    step = .summary
-                }
-            } label: {
-                Text("Continue")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity, minHeight: 50)
-                    .foregroundColor(.white)
-                    .background(toneChoices.isEmpty ? Color.aniAccent.opacity(0.4) : Color.aniAccent)
-                    .cornerRadius(14)
-            }
-            .disabled(toneChoices.isEmpty)
-        }
-    }
-}
-
-// MARK: - Summary + Generate Recommendations
-
-extension TasteQuizView {
-    private var summaryStep: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            Text("Review your picks")
-                .font(.title2.bold())
-                .foregroundColor(Color.aniPrimaryText)
-
-            ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 16) {
-                    if audience == .experienced {
-                        if !likedAnime.isEmpty {
-                            summarySection(title: "Anime you like", items: likedAnime.map { $0.title })
-                        }
-                        if let recommendationMode {
-                            summarySection(title: "Recommendation style", items: [modeLabel(for: recommendationMode)])
-                        }
-                        if let tonightVibe {
-                            summarySection(title: "Tonight’s vibe", items: [tonightVibe])
-                        }
-                        if let pacingPreference {
-                            summarySection(title: "Pacing", items: [pacingPreference])
-                        }
-                    } else if audience == .beginner {
-                        if !realWorldShowTypes.isEmpty {
-                            summarySection(title: "Shows you normally watch", items: Array(realWorldShowTypes))
-                        }
-                        if !storyVibes.isEmpty {
-                            summarySection(title: "Story vibes you picked", items: Array(storyVibes))
-                        }
-                        if !toneChoices.isEmpty {
-                            summarySection(title: "Tone", items: Array(toneChoices))
-                        }
+                    default:
+                        Color.aniCardBackground
                     }
                 }
-            }
-
-            Spacer()
-
-            Button {
-                Task {
-                    await generateRecommendations()
-                }
-            } label: {
-                Text("See My Matches")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity, minHeight: 50)
-                    .foregroundColor(.white)
-                    .background(Color.aniAccent)
-                    .cornerRadius(14)
-            }
-        }
-    }
-
-    private func summarySection(title: String, items: [String]) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(title)
-                .font(.headline)
-                .foregroundColor(Color.aniPrimaryText)
-
-            if items.isEmpty {
-                Text("None")
-                    .font(.caption)
-                    .foregroundColor(Color.aniSecondaryText)
-            } else {
-                FlowChipGrid(
-                    options: items,
-                    selected: .constant(Set(items)) // read-only
+                .frame(height: 160)
+                .clipShape(RoundedRectangle(cornerRadius: 10))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 10)
+                        .stroke(isSelected ? Color.aniAccent : Color.clear, lineWidth: 2)
                 )
+
+                Text(anime.title)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundColor(Color.aniPrimaryText)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
             }
         }
-    }
-
-    private func modeLabel(for mode: RecommendationMode) -> String {
-        switch mode {
-        case .familiar: return "Keep it familiar"
-        case .expand:   return "Similar but new"
-        case .explore:  return "Outside my comfort zone"
-        }
-    }
-
-    // MARK: - Core Recommendation Logic
-
-    private func generateRecommendations() async {
-        await MainActor.run {
-            isLoading = true
-            errorMessage = nil
-        }
-
-        // 1) Build pseudo-genre/theme signals from answers
-
-        var genreSignals = Set<String>()
-        var themeSignals = Set<String>()
-        var demoSignals = Set<String>()  // not heavily used yet
-
-        // From experienced anime picks
-        if audience == .experienced {
-            let animeGenres = likedAnime.flatMap { $0.genres ?? [] }
-            let animeThemes = likedAnime.flatMap { $0.themes ?? [] }
-            genreSignals.formUnion(animeGenres)
-            themeSignals.formUnion(animeThemes)
-
-            if let tonightVibe {
-                mapVibeToSignals(vibe: tonightVibe, genres: &genreSignals, themes: &themeSignals)
-            }
-            if let pacingPreference {
-                mapPacingToSignals(pacing: pacingPreference, genres: &genreSignals, themes: &themeSignals)
-            }
-        }
-
-        // From beginner answers
-        if audience == .beginner {
-            for type in realWorldShowTypes {
-                mapRealWorldTypeToSignals(type: type, genres: &genreSignals, themes: &themeSignals)
-            }
-            for vibe in storyVibes {
-                mapStoryVibeToSignals(vibe: vibe, genres: &genreSignals, themes: &themeSignals)
-            }
-            for tone in toneChoices {
-                mapToneToSignals(tone: tone, genres: &genreSignals, themes: &themeSignals)
-            }
-        }
-
-        // 2) Apply to TasteProfile
-        let profile = TasteProfileStore.shared.applySelections(
-            genres: genreSignals,
-            themes: themeSignals,
-            demographics: demoSignals
-        )
-
-        // 3) Build search keywords from updated profile
-        var keywords = profile.topKeywords(limit: 6)
-
-        // Add some freshest quiz-specific signals too
-        keywords.append(contentsOf: Array(genreSignals.prefix(4)))
-        keywords.append(contentsOf: Array(themeSignals.prefix(4)))
-
-        // De-duplicate
-        keywords = Array(Set(keywords))
-
-        guard !keywords.isEmpty else {
-            await MainActor.run {
-                self.isLoading = false
-                self.errorMessage = "We couldn’t derive a strong taste signal. Try picking a bit more next time."
-            }
-            return
-        }
-
-        do {
-            // 4) Call Jikan search using combined keywords
-            let jikanResults = try await JikanService.shared.searchAnime(keywords: keywords)
-            var mapped = jikanResults.map { Anime.fromJikan($0) }
-
-            // 5) Rank using TasteProfile
-            mapped.sort { lhs, rhs in
-                let s0 = profile.score(for: lhs)
-                let s1 = profile.score(for: rhs)
-
-                switch recommendationMode ?? .familiar {
-                case .familiar:
-                    // Highest score first
-                    return s0 > s1
-                case .expand:
-                    // Prefer still-good matches but with some novelty
-                    let novelty0 = noveltyScore(for: lhs, baseGenres: genreSignals)
-                    let novelty1 = noveltyScore(for: rhs, baseGenres: genreSignals)
-                    if abs(s0 - s1) < 0.1 {
-                        return novelty0 > novelty1
-                    }
-                    return s0 > s1
-                case .explore:
-                    // Prefer slightly lower-score but still non-zero (soft explore)
-                    let adjusted0 = s0 == 0 ? -100.0 : -abs(s0 - 1.0)
-                    let adjusted1 = s1 == 0 ? -100.0 : -abs(s1 - 1.0)
-                    return adjusted0 > adjusted1
-                }
-            }
-
-            // Keep top 30
-            let top = Array(mapped.prefix(30))
-
-            // 6) Save latest quiz to Firestore if possible
-            let likedTitles = likedAnime.map { $0.title }
-            TasteQuizResultStore.shared.saveLastQuiz(
-                selectedGenres: Array(genreSignals),
-                selectedThemes: Array(themeSignals),
-                selectedDemographics: Array(demoSignals),
-                likedAnimeTitles: likedTitles,
-                recommendations: top
-            )
-
-            await MainActor.run {
-                self.recommendations = top
-                self.isLoading = false
-                self.showResults = true
-            }
-        } catch {
-            await MainActor.run {
-                self.isLoading = false
-                self.errorMessage = "We couldn’t fetch recommendations right now. Please try again."
-                print("TasteQuizView generateRecommendations error:", error)
-            }
-        }
-    }
-
-    // Novelty score: how many genres are *not* in the base
-    private func noveltyScore(for anime: Anime, baseGenres: Set<String>) -> Double {
-        guard let genres = anime.genres, !genres.isEmpty else { return 0 }
-        let unique = genres.filter { !baseGenres.contains($0) }
-        return Double(unique.count)
-    }
-
-    // MARK: - Mapping Helpers (vibes → genre/theme words)
-
-    private func mapVibeToSignals(
-        vibe: String,
-        genres: inout Set<String>,
-        themes: inout Set<String>
-    ) {
-        switch vibe {
-        case "High action fights":
-            genres.formUnion(["Action", "Adventure"])
-            themes.formUnion(["Super Power"])
-        case "Emotional journey":
-            genres.formUnion(["Drama"])
-            themes.formUnion(["Tragedy"])
-        case "Dark and intense":
-            genres.formUnion(["Horror", "Psychological"])
-            themes.formUnion(["Survival"])
-        case "Light and funny":
-            genres.formUnion(["Comedy", "Slice of Life"])
-        case "Romance-focused":
-            genres.formUnion(["Romance", "Drama"])
-        case "Sci-fi mystery adventure":
-            genres.formUnion(["Sci-Fi", "Mystery"])
-        default:
-            break
-        }
-    }
-
-    private func mapPacingToSignals(
-        pacing: String,
-        genres: inout Set<String>,
-        themes: inout Set<String>
-    ) {
-        switch pacing {
-        case "Fast-paced":
-            themes.formUnion(["Battle", "Tournament"])
-        case "Balanced":
-            break
-        case "Slow burn":
-            themes.formUnion(["Psychological"])
-        default:
-            break
-        }
-    }
-
-    private func mapRealWorldTypeToSignals(
-        type: String,
-        genres: inout Set<String>,
-        themes: inout Set<String>
-    ) {
-        switch type {
-        case "Action / Superhero":
-            genres.formUnion(["Action", "Adventure"])
-        case "Romance / Drama":
-            genres.formUnion(["Romance", "Drama"])
-        case "Comedy":
-            genres.formUnion(["Comedy"])
-        case "Sci-fi / Fantasy":
-            genres.formUnion(["Sci-Fi", "Fantasy"])
-        case "Mystery / Thriller":
-            genres.formUnion(["Mystery", "Suspense"])
-        case "Slice of life / Chill":
-            genres.formUnion(["Slice of Life"])
-        case "Horror":
-            genres.formUnion(["Horror"])
-        default:
-            break
-        }
-    }
-
-    private func mapStoryVibeToSignals(
-        vibe: String,
-        genres: inout Set<String>,
-        themes: inout Set<String>
-    ) {
-        switch vibe {
-        case "Big adventure":
-            genres.formUnion(["Adventure", "Fantasy"])
-        case "Character getting stronger":
-            themes.formUnion(["Training", "Super Power"])
-        case "Cute everyday life":
-            genres.formUnion(["Slice of Life", "Comedy"])
-        case "Emotional / tearjerker":
-            genres.formUnion(["Drama"])
-            themes.formUnion(["Tragedy"])
-        case "Romance with tension":
-            genres.formUnion(["Romance"])
-        case "Dark mystery":
-            genres.formUnion(["Mystery", "Psychological"])
-        case "Exploring a cool world":
-            genres.formUnion(["Fantasy", "Sci-Fi"])
-        default:
-            break
-        }
-    }
-
-    private func mapToneToSignals(
-        tone: String,
-        genres: inout Set<String>,
-        themes: inout Set<String>
-    ) {
-        switch tone {
-        case "Light + fun":
-            genres.formUnion(["Comedy", "Slice of Life"])
-        case "Balanced":
-            break
-        case "Dark + heavy":
-            genres.formUnion(["Horror", "Psychological"])
-        case "Thoughtful / slow":
-            themes.formUnion(["Psychological"])
-        case "Adrenaline rush":
-            genres.formUnion(["Action"])
-        default:
-            break
-        }
+        .buttonStyle(.plain)
     }
 }
 
-// MARK: - Shared Chip Grid View
+/// Row for a search result in the returning flow
+struct TasteAnimeRow: View {
+    let anime: Anime
+    let isSelected: Bool
+    let onToggle: () -> Void
 
-/// Re-usable chip layout that feels like tags, not filters.
-private struct FlowChipGrid: View {
+    var body: some View {
+        Button(action: onToggle) {
+            HStack(spacing: 12) {
+                // Poster
+                AsyncImage(url: URL(string: anime.imageUrl)) { phase in
+                    switch phase {
+                    case .success(let img):
+                        img.resizable().scaledToFill()
+                    case .empty:
+                        Color.aniCardBackground
+                    default:
+                        Color.aniCardBackground
+                    }
+                }
+                .frame(width: 60, height: 85)
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(anime.title)
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundColor(Color.aniPrimaryText)
+                        .lineLimit(2)
+
+                    if let genres = anime.genres, !genres.isEmpty {
+                        Text(genres.prefix(2).joined(separator: " • "))
+                            .font(.caption2)
+                            .foregroundColor(Color.aniSecondaryText)
+                    }
+                }
+
+                Spacer()
+
+                Image(systemName: isSelected ? "checkmark.circle.fill" : "plus.circle")
+                    .foregroundColor(isSelected ? Color.aniAccent : Color.aniSecondaryText)
+                    .font(.title3)
+            }
+            .padding(10)
+            .background(Color.aniCardBackground)
+            .cornerRadius(12)
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// Flexible chip group used in new-to-anime flow
+struct FlexibleChipGroup: View {
     let options: [String]
     @Binding var selected: Set<String>
 
-    // read-only mode: if binding is constant
-    private var isReadOnly: Bool {
-        // hacky but works: constant Set has no setter, but we don't rely on that here
-        false
-    }
-
-    private let columns = [
+    private let columns: [GridItem] = [
         GridItem(.adaptive(minimum: 120), spacing: 8)
     ]
 
@@ -1011,7 +1144,7 @@ private struct FlowChipGrid: View {
             ForEach(options, id: \.self) { option in
                 let isOn = selected.contains(option)
                 Button {
-                    if selected.contains(option) {
+                    if isOn {
                         selected.remove(option)
                     } else {
                         selected.insert(option)
@@ -1019,6 +1152,7 @@ private struct FlowChipGrid: View {
                 } label: {
                     Text(option)
                         .font(.system(size: 13, weight: .medium))
+                        .multilineTextAlignment(.leading)
                         .padding(.vertical, 8)
                         .padding(.horizontal, 10)
                         .frame(maxWidth: .infinity, alignment: .leading)
