@@ -12,6 +12,8 @@ struct TropeQuizResultsView: View {
     let selectedTropes: [String] = []   // optional for later Firebase use
 
     @State private var selectedAnime: Anime? = nil
+    
+    @AppStorage("preferNewerAnime") private var preferNewerAnime = true
 
     // Sort state
     @State private var sortOption: SortOption = .bestMatch
@@ -32,20 +34,16 @@ struct TropeQuizResultsView: View {
     private var sortedRecommendations: [Anime] {
         switch sortOption {
         case .bestMatch:
-            // Keep the incoming order (your scoring already did this)
             return recommendations
+
         case .popular:
-            // lower popularityRank = more popular
             return recommendations.sorted {
-                let r1 = $0.popularityRank ?? Int.max
-                let r2 = $1.popularityRank ?? Int.max
-                return r1 < r2
+                ($0.popularityRank ?? .max) < ($1.popularityRank ?? .max)
             }
+
         case .highestRated:
             return recommendations.sorted {
-                let s1 = $0.malScore ?? 0
-                let s2 = $1.malScore ?? 0
-                return s1 > s2
+                ($0.malScore ?? 0) > ($1.malScore ?? 0)
             }
         }
     }

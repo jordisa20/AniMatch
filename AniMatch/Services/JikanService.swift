@@ -67,6 +67,11 @@ struct JikanAnimeDetailResponse: Codable {
     let data: JikanAnime
 }
 
+struct JikanAired: Codable {
+    let from: String?
+    let to: String?
+}
+
 struct JikanAnime: Codable, Identifiable {
 
     let mal_id: Int
@@ -85,6 +90,8 @@ struct JikanAnime: Codable, Identifiable {
     let rank: Int?
     let themes: [JikanName]?
     let demographics: [JikanName]?
+    
+    let aired: JikanAired?
 
     var id: Int { mal_id }
 

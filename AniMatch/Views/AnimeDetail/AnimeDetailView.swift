@@ -284,16 +284,16 @@ extension AnimeDetailView {
 }
 
 
-#Preview {
-    AnimeDetailView(
-        anime: Anime(
-            title: "Attack on Titan",
-            image: "aot",
-            genres: ["Action", "Thriller"],
-            synopsis: "Sample synopsis..."
-        ),
-        origin: .home,
-        currentStep: .constant(0)
-    )
-    .environmentObject(WatchlistModel())
-}
+//#Preview {
+//    AnimeDetailView(
+//        anime: Anime(
+//            title: "Attack on Titan",
+//            image: "aot",
+//            genres: ["Action", "Thriller"],
+//            synopsis: "Sample synopsis..."
+//        ),
+//        origin: .home,
+//        currentStep: .constant(0)
+//    )
+//    .environmentObject(WatchlistModel())
+//}

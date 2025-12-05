@@ -8,7 +8,7 @@
 import Foundation
 
 extension Anime {
-    /// Convert a JikanAnime result into your internal Anime model
+
     static func fromJikan(_ j: JikanAnime) -> Anime {
 
         var anime = Anime(
@@ -16,7 +16,7 @@ extension Anime {
             title: j.title,
             imageUrl: j.posterUrl,
             genres: j.genres?.map { $0.name },
-            themes: j.themes?.map { $0.name },       // NEW
+            themes: j.themes?.map { $0.name },
             summary: j.synopsis,
             totalEpisodes: j.episodes,
             episodesAired: j.episodes_aired,
@@ -24,9 +24,18 @@ extension Anime {
             currentSeason: 1
         )
 
-        // Add metadata for sorting
-        anime.malScore = j.score                 // Double?
-        anime.popularityRank = j.popularity      // Int?
+        anime.malScore = j.score
+        anime.popularityRank = j.popularity
+
+        // Extract year from `aired.from`
+        if let dateString = j.aired?.from,
+           let yearStr = dateString.split(separator: "-").first,
+           let year = Int(yearStr) {
+            anime.airYear = year
+        } else {
+            anime.airYear = nil
+        }
+
         return anime
     }
 }
