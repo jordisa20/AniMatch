@@ -5,18 +5,9 @@
 //  Created by Jordan Johnson on 12/5/25.
 //
 
-
-//
-//  TasteQuizResultDoc.swift
-//  AniMatch
-//
-//  Created by Jordan Johnson on 12/5/25.
-//
-
 import Foundation
 import FirebaseAuth
 import FirebaseFirestore
-import FirebaseFirestoreSwift
 
 struct TasteQuizResultDoc: Codable {
     var selectedGenres: [String]
