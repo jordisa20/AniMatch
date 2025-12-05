@@ -8,13 +8,11 @@
 import SwiftUI
 
 /// Step 1 for “I’ve watched anime before”:
-/// User picks 3–5 anime they like from curated rails + search.
+/// User picks 3–5 anime they like from curated rails + search,
+/// then we update their TasteProfile, generate recs, and push results.
 struct TasteAnimePickerView: View {
 
-    // MARK: - Public API
-
-    /// Called when the user has picked enough anime and taps Continue.
-    let onContinue: (_ selected: [Anime]) -> Void
+    // MARK: - Config
 
     /// You can tweak this if needed, but we agreed on 3–5.
     let minSelection: Int = 3
@@ -45,6 +43,7 @@ struct TasteAnimePickerView: View {
     }
 
     /// All curated rails we want to show.
+    /// These are the “big”, beginner-friendly, and iconic shows you listed.
     private let rails: [Rail] = [
         Rail(
             key: "beginner",
@@ -164,6 +163,13 @@ struct TasteAnimePickerView: View {
         }
     }
 
+    // MARK: - Results Navigation
+
+    @State private var recommendations: [Anime] = []
+    @State private var isGenerating: Bool = false
+    @State private var generationError: String? = nil
+    @State private var showResults: Bool = false
+
     // MARK: - Body
 
     var body: some View {
@@ -187,21 +193,43 @@ struct TasteAnimePickerView: View {
                 // Content
                 contentSection
 
+                // Error if any
+                if let error = generationError {
+                    Text(error)
+                        .font(.footnote)
+                        .foregroundColor(.red)
+                }
+
                 // Bottom: selection count + continue button
                 footerSection
             }
             .padding(.horizontal, 20)
             .padding(.top, 16)
+
+            if isGenerating {
+                Color.black.opacity(0.2).ignoresSafeArea()
+                ProgressView("Finding anime that match your taste…")
+                    .padding()
+                    .background(Color.aniCardBackground)
+                    .cornerRadius(12)
+                    .foregroundColor(Color.aniPrimaryText)
+            }
         }
         // Initial load of curated rails
         .task {
             await loadRailsIfNeeded()
         }
-        // React to debounced search text
-        .onChange(of: debouncer.debouncedText) {
+        // React to debounced search text (iOS 17-friendly onChange)
+        .onChange(of: debouncer.debouncedText) { _, _ in
             Task {
                 await handleDebouncedQueryChange()
             }
+        }
+        // ✅ You can go back to the “Have you watched anime before?” screen
+        .navigationBarTitleDisplayMode(.inline)
+        // Push results when ready
+        .navigationDestination(isPresented: $showResults) {
+            TasteQuizResultsView(recommendations: recommendations)
         }
     }
 
@@ -366,10 +394,12 @@ struct TasteAnimePickerView: View {
                 )
 
             Button {
-                onContinue(selectedAnime)
+                Task {
+                    await generateRecommendationsFromSelected()
+                }
             } label: {
                 Text(canContinue
-                     ? "Continue with \(selectedAnime.count) anime"
+                     ? "See My Matches"
                      : "Pick \(minSelection)–\(maxSelection) anime to continue"
                 )
                 .font(.headline)
@@ -382,12 +412,12 @@ struct TasteAnimePickerView: View {
                 )
                 .cornerRadius(14)
             }
-            .disabled(!canContinue)
+            .disabled(!canContinue || isGenerating)
         }
         .padding(.bottom, 12)
     }
 
-    // MARK: - Data Loading
+    // MARK: - Data Loading for Rails
 
     private func loadRailsIfNeeded() async {
         if !railAnime.isEmpty { return }
@@ -466,6 +496,74 @@ struct TasteAnimePickerView: View {
             }
         }
     }
+
+    // MARK: - Recommendation Logic (experienced users)
+
+    private func generateRecommendationsFromSelected() async {
+        guard !selectedAnime.isEmpty, !isGenerating else { return }
+
+        await MainActor.run {
+            isGenerating = true
+            generationError = nil
+        }
+
+        // 1) Build genre + theme sets from the selected anime
+        var genreSet = Set<String>()
+        var themeSet = Set<String>()
+
+        for anime in selectedAnime {
+            if let genres = anime.genres {
+                genreSet.formUnion(genres)
+            }
+            if let themes = anime.themes {
+                themeSet.formUnion(themes)
+            }
+        }
+
+        // 2) Update persistent TasteProfile
+        let updatedProfile = TasteProfileStore.shared.applySelections(
+            genres: genreSet,
+            themes: themeSet,
+            demographics: []
+        )
+
+        // 3) Build keywords from the *updated* profile
+        let keywords = updatedProfile.topKeywords(limit: 8)
+        let query = keywords.isEmpty
+            ? "anime"
+            : keywords.joined(separator: " ")
+
+        do {
+            // 4) Hit Jikan with the taste-based query
+            let response = try await JikanService.shared.searchAnime(query: query)
+            var mapped = response.data.map { Anime.fromJikan($0) }
+
+            // 5) Remove anime the user already picked
+            let selectedIDs = Set(selectedAnime.map { $0.id })
+            mapped.removeAll { selectedIDs.contains($0.id) }
+
+            // 6) Save quiz result to Firestore
+            TasteQuizResultStore.shared.saveLastQuiz(
+                selectedGenres: Array(genreSet),
+                selectedThemes: Array(themeSet),
+                selectedDemographics: [],
+                likedAnimeTitles: selectedAnime.map { $0.title },
+                recommendations: mapped
+            )
+
+            await MainActor.run {
+                self.recommendations = mapped
+                self.isGenerating = false
+                self.showResults = true
+            }
+        } catch {
+            print("Experienced taste rec error:", error)
+            await MainActor.run {
+                self.generationError = "Couldn’t fetch anime for those picks. Try again."
+                self.isGenerating = false
+            }
+        }
+    }
 }
 
 // MARK: - Selectable Poster Card (vertical, consistent size)
@@ -495,24 +593,15 @@ private struct SelectableAnimePoster: View {
                                 .resizable()
                                 .scaledToFill()
                         case .empty:
-                            ZStack {
-                                Color.aniCardBackground
-                                ProgressView()
-                            }
-                        case .failure(_):
-                            ZStack {
-                                Color.aniCardBackground
-                                Text("No Image")
-                                    .font(.caption2)
-                                    .foregroundColor(Color.aniSecondaryText)
-                            }
-                        @unknown default:
-                            Color.aniCardBackground
+                            ProgressView()
+                        default:
+                            Rectangle().fill(Color.aniCardBackground)
                         }
                     }
-                    .frame(width: posterWidth, height: posterHeight)
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
-                    .shadow(color: .black.opacity(0.15), radius: 6, x: 0, y: 3)
+                    .aspectRatio(2/3, contentMode: .fill)   // 🔥 forces vertical poster shape
+                    .frame(width: 140, height: 210)         // 🔥 consistent poster size
+                    .clipShape(RoundedRectangle(cornerRadius: 16))
+                    .clipped()
 
                     if isSelected {
                         Image(systemName: "checkmark.circle.fill")

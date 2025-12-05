@@ -13,7 +13,7 @@ struct TasteQuizResultDoc: Codable {
     var selectedGenres: [String]
     var selectedThemes: [String]
     var selectedDemographics: [String]
-    var likedAnimeTitles: [String]    // we’ll store titles, not full objects, for history
+    var likedAnimeTitles: [String]    // store titles, not full objects, for history
     var recommendations: [Anime]      // full Anime objects for quick “last results” view
     var createdAt: Date
 }
