@@ -72,8 +72,9 @@ struct HomeView: View {
                             
                             // CONTINUE WATCHING (real data now)
                             if !watchlistModel.continueWatching.isEmpty {
-                                ContinueWatchingSection(animes: watchlistModel.continueWatching)
-                                    .padding(.top, 10)
+                                ContinueWatchingSection(animes: watchlistModel.continueWatching) { anime in
+                                    selectedAnime = anime   // 👈 Now navigation works
+                                }                                    .padding(.top, 10)
                             }
                         }
                         .padding(.horizontal, 20)
@@ -159,7 +160,8 @@ struct HomeView: View {
                         AnimeCarouselCard(
                             anime: anime,
                             width: 200,     // a little smaller than the Trope screen
-                            height: 300
+                            height: 300,
+                            showGenres: true
                         )
                         .onTapGesture {
                             selectedAnime = anime
