@@ -11,6 +11,7 @@ struct AnimeCarouselCard: View {
     let anime: Anime
     let width: CGFloat
     let height: CGFloat
+    let showGenres: Bool
 
     var body: some View {
         ZStack(alignment: .bottomLeading) {
@@ -34,7 +35,7 @@ struct AnimeCarouselCard: View {
                     .foregroundColor(.white)
                     .lineLimit(2)
 
-                if let genres = anime.genres, !genres.isEmpty {
+                if showGenres, let genres = anime.genres, !genres.isEmpty {
                     Text(genres.prefix(3).joined(separator: " • "))
                         .font(.system(size: 12, weight: .medium))
                         .foregroundColor(.white.opacity(0.85))

@@ -142,7 +142,7 @@ struct TropeQuizResultsView: View {
                             let normalized = min(distance / maxDistance, 1.0)
                             let scale = 1.0 - (0.15 * normalized)
 
-                            AnimeCarouselCard(anime: anime, width: cardWidth, height: cardHeight)
+                            AnimeCarouselCard(anime: anime, width: cardWidth, height: cardHeight, showGenres: false)
                                 .scaleEffect(scale)
                                 .animation(.easeOut(duration: 0.2), value: scale)
                                 .onTapGesture {
