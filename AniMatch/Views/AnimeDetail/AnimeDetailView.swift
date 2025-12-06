@@ -282,18 +282,3 @@ extension AnimeDetailView {
         .disabled(isCompleted)
     }
 }
-
-
-//#Preview {
-//    AnimeDetailView(
-//        anime: Anime(
-//            title: "Attack on Titan",
-//            image: "aot",
-//            genres: ["Action", "Thriller"],
-//            synopsis: "Sample synopsis..."
-//        ),
-//        origin: .home,
-//        currentStep: .constant(0)
-//    )
-//    .environmentObject(WatchlistModel())
-//}

@@ -135,23 +135,3 @@ struct WatchlistCard: View {
             )
     }
 }
-
-//#Preview {
-//    ZStack {
-//        Color.black.ignoresSafeArea()
-//        WatchlistCard(
-//            anime: Anime(
-//                title: "Sousou no Frieren",
-//                image: "aot",
-//                genres: ["Adventure", "Drama", "Fantasy"],
-//                synopsis: "Sample synopsis..."
-//            ),
-//            isCompleted: false,
-//            onOpen: {},
-//            onRemove: {},
-//            onComplete: {}
-//        )
-//        .padding()
-//    }
-//    .environmentObject(WatchlistModel())
-//}
