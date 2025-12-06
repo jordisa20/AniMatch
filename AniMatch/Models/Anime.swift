@@ -24,6 +24,8 @@ struct Anime: Identifiable, Codable, Hashable {
     var malScore: Double?
     var popularityRank: Int?
     var airYear: Int?
+    
+    var currentEpisode: Int?
 
     var addedAt: Date = Date()
 
