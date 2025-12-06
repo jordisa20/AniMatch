@@ -19,8 +19,10 @@ struct TasteQuizView: View {
                 // HEADER
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Let’s Find Your Next Anime")
-                        .font(.largeTitle.bold())
-                        .foregroundColor(Color.aniPrimaryText)
+                        .font(.title.bold())
+                        .foregroundColor(.aniPrimaryText)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
 
                     Text("We’ll ask a couple quick questions and then recommend anime that match your taste.")
                         .font(.subheadline)
