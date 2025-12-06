@@ -19,20 +19,20 @@ enum JikanEndpoint {
         switch self {
         case .topAnime:
             return URL(string: "https://api.jikan.moe/v4/top/anime")
-            
+
         case .search(let query, let page):
             let encoded = query.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? query
             return URL(string: "https://api.jikan.moe/v4/anime?q=\(encoded)&limit=25&page=\(page)")
-            
+
         case .anime(let id):
             return URL(string: "https://api.jikan.moe/v4/anime/\(id)/full")
-            
+
         case .discoverGenre(let genre, let page):
             return URL(string: "https://api.jikan.moe/v4/anime?genres=\(genre)&order_by=popularity&limit=25&page=\(page)")
-            
+
         case .discoverTheme(let theme, let page):
             return URL(string: "https://api.jikan.moe/v4/anime?themes=\(theme)&order_by=popularity&limit=25&page=\(page)")
-            
+
         case .discoverPopularity(let page):
             return URL(string: "https://api.jikan.moe/v4/anime?order_by=popularity&limit=25&page=\(page)")
         }
