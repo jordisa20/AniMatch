@@ -16,15 +16,12 @@ struct SearchGridCard: View {
             VStack(alignment: .leading, spacing: 8) {
 
                 // POSTER IMAGE
-                AsyncImage(url: URL(string: anime.imageUrl)) { phase in
-                    switch phase {
-                    case .success(let image):
-                        image.resizable().scaledToFill()
-                    case .empty:
-                        ProgressView()
-                    default:
-                        Rectangle().fill(Color.gray.opacity(0.3))
-                    }
+                CachedAsyncImage(url: URL(string: anime.imageUrl)) { image in
+                    image
+                        .resizable()
+                        .scaledToFill()
+                } placeholder: {
+                    ProgressView()
                 }
                 .frame(width: UIScreen.main.bounds.width * 0.42,
                        height: UIScreen.main.bounds.width * 0.60)

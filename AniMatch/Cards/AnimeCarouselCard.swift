@@ -55,20 +55,14 @@ struct AnimeCarouselCard: View {
     @ViewBuilder
     private var poster: some View {
         if let url = URL(string: anime.imageUrl), anime.imageUrl.hasPrefix("http") {
-            AsyncImage(url: url) { phase in
-                switch phase {
-                case .success(let img):
-                    img.resizable()
-                        .scaledToFill()
-                case .failure(_):
-                    placeholder
-                case .empty:
-                    ZStack {
-                        Color.aniCardBackground
-                        ProgressView()
-                    }
-                @unknown default:
-                    placeholder
+            CachedAsyncImage(url: url) { image in
+                image
+                    .resizable()
+                    .scaledToFill()
+            } placeholder: {
+                ZStack {
+                    Color.aniCardBackground
+                    ProgressView()
                 }
             }
         } else if let uiImage = UIImage(named: anime.imageUrl) {

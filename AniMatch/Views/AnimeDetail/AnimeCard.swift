@@ -56,21 +56,13 @@ struct AnimeCard: View {
         if anime.imageUrl.hasPrefix("http"),
            let url = URL(string: anime.imageUrl)
         {
-            // LOAD FROM URL (Firebase Storage/API)
-            AsyncImage(url: url) { phase in
-                switch phase {
-                case .success(let img):
-                    img.resizable().scaledToFill()
-
-                case .failure(_):
-                    placeholder
-
-                case .empty:
-                    ProgressView()
-
-                @unknown default:
-                    placeholder
-                }
+            // LOAD FROM URL (Firebase Storage/API) - with caching
+            CachedAsyncImage(url: url) { image in
+                image
+                    .resizable()
+                    .scaledToFill()
+            } placeholder: {
+                ProgressView()
             }
 
         } else if let uiImage = UIImage(named: anime.imageUrl) {

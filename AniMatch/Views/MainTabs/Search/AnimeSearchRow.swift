@@ -14,17 +14,12 @@ struct AnimeSearchRow: View {
         HStack(spacing: 12) {
 
             // Poster image
-            AsyncImage(url: URL(string: anime.imageUrl)) { phase in
-                switch phase {
-                case .success(let img):
-                    img.resizable().scaledToFill()
-                case .empty:
-                    Color.aniCardBackground
-                case .failure(_):
-                    Color.gray.opacity(0.3)
-                @unknown default:
-                    Color.gray.opacity(0.3)
-                }
+            CachedAsyncImage(url: URL(string: anime.imageUrl)) { image in
+                image
+                    .resizable()
+                    .scaledToFill()
+            } placeholder: {
+                Color.aniCardBackground
             }
             .frame(width: 60, height: 85)
             .clipShape(RoundedRectangle(cornerRadius: 8))

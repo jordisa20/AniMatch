@@ -137,17 +137,12 @@ struct AnimeDetailView: View {
         let posterUrl = detailedAnime?.posterUrl ?? anime.imageUrl
         
         if let url = URL(string: posterUrl) {
-            AsyncImage(url: url) { phase in
-                switch phase {
-                case .success(let img):
-                    img.resizable().scaledToFill()
-                case .failure(_):
-                    posterPlaceholder
-                case .empty:
-                    ProgressView()
-                @unknown default:
-                    posterPlaceholder
-                }
+            CachedAsyncImage(url: url) { image in
+                image
+                    .resizable()
+                    .scaledToFill()
+            } placeholder: {
+                ProgressView()
             }
             
         } else if let uiImage = UIImage(named: anime.imageUrl) {

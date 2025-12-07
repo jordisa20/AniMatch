@@ -103,17 +103,12 @@ struct WatchlistCard: View {
     @ViewBuilder
     private var posterView: some View {
         if let url = URL(string: anime.imageUrl), anime.imageUrl.hasPrefix("http") {
-            AsyncImage(url: url) { phase in
-                switch phase {
-                case .success(let img):
-                    img.resizable().scaledToFill()
-                case .failure(_):
-                    placeholder
-                case .empty:
-                    ProgressView()
-                @unknown default:
-                    placeholder
-                }
+            CachedAsyncImage(url: url) { image in
+                image
+                    .resizable()
+                    .scaledToFill()
+            } placeholder: {
+                ProgressView()
             }
         } else if let uiImage = UIImage(named: anime.imageUrl) {
             Image(uiImage: uiImage)

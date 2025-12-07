@@ -320,15 +320,12 @@ private struct SelectableAnimePoster: View {
             VStack(alignment: .leading) {
                 ZStack(alignment: .topTrailing) {
 
-                    AsyncImage(url: URL(string: anime.imageUrl)) { phase in
-                        switch phase {
-                        case .success(let img):
-                            img.resizable().scaledToFill()
-                        case .empty:
-                            ProgressView()
-                        default:
-                            Rectangle().fill(Color.aniCardBackground)
-                        }
+                    CachedAsyncImage(url: URL(string: anime.imageUrl)) { image in
+                        image
+                            .resizable()
+                            .scaledToFill()
+                    } placeholder: {
+                        ProgressView()
                     }
                     .frame(width: posterWidth, height: posterHeight)
                     .clipShape(RoundedRectangle(cornerRadius: 16))
