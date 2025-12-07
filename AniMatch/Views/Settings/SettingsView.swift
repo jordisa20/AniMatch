@@ -16,9 +16,6 @@ struct SettingsView: View {
     @AppStorage("accentColorHex") private var accentColorHex: String = "#A273FF"
     @AppStorage("username") private var username: String = "Guest"
 
-    // THE NEW FILTER TOGGLE
-    @AppStorage("recommendRecentOnly") private var recommendRecentOnly = true
-
     @State private var showLogoutConfirm = false
 
     var body: some View {
@@ -36,10 +33,6 @@ struct SettingsView: View {
 
                         Toggle("Dark Mode", isOn: $isDarkMode)
                             .toggleStyle(SwitchToggleStyle(tint: Color.aniAccent))
-                            .foregroundColor(Color.aniPrimaryText)
-
-                        Toggle("Prioritize Newer Anime", isOn: $recommendRecentOnly)
-                            .toggleStyle(.switch)
                             .foregroundColor(Color.aniPrimaryText)
 
                         ColorPicker(

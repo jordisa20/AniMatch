@@ -19,6 +19,7 @@ struct ProfileView: View {
     @State private var showImagePicker = false
     @State private var imagePickerSource: UIImagePickerController.SourceType = .photoLibrary
     @State private var avatarImage: UIImage? = nil
+    @State private var showLogoutConfirm = false
     
     var body: some View {
         NavigationStack {
@@ -87,23 +88,8 @@ struct ProfileView: View {
                                     .cornerRadius(14)
                             }
                             
-                            Button {
-                                // Sign out from Firebase
-                                do {
-                                    try Auth.auth().signOut()
-                                    
-                                    // Clear user-specific data
-                                    UserDefaults.standard.removeObject(forKey: "username")
-                                    UserDefaults.standard.removeObject(forKey: "avatarImageData")
-                                    
-                                    // Mark that user explicitly logged out
-                                    UserDefaults.standard.set(true, forKey: "hasExplicitlyLoggedOut")
-                                    
-                                } catch {
-                                    print("Sign out error: \(error.localizedDescription)")
-                                }
-                                
-                                isLoggedIn = false
+                            Button(role: .destructive) {
+                                showLogoutConfirm = true
                             } label: {
                                 Text("Log Out")
                                     .font(.system(size: 17, weight: .semibold))
@@ -111,6 +97,28 @@ struct ProfileView: View {
                                     .foregroundColor(.white)
                                     .background(Color.red.opacity(0.85))
                                     .cornerRadius(14)
+                            }
+                            .alert("Log Out?", isPresented: $showLogoutConfirm) {
+                                Button("Cancel", role: .cancel) {}
+                                
+                                Button("Log Out", role: .destructive) {
+                                    do {
+                                        try Auth.auth().signOut()
+                                        
+                                        // Clear user-specific data
+                                        UserDefaults.standard.removeObject(forKey: "username")
+                                        UserDefaults.standard.removeObject(forKey: "avatarImageData")
+                                        
+                                        // Mark that user explicitly logged out
+                                        UserDefaults.standard.set(true, forKey: "hasExplicitlyLoggedOut")
+                                        
+                                    } catch {
+                                        print("Firebase Sign-Out Error:", error.localizedDescription)
+                                    }
+                                    isLoggedIn = false   // return to login screen
+                                }
+                            } message: {
+                                Text("Are you sure you want to log out?")
                             }
                         }
                         .padding(.horizontal, 20)
