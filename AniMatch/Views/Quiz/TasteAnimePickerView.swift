@@ -270,6 +270,7 @@ struct TasteAnimePickerView: View {
             generationError = nil
         }
 
+        // Extract genres and themes from selected anime
         var genreSet = Set<String>()
         var themeSet = Set<String>()
 
@@ -277,33 +278,37 @@ struct TasteAnimePickerView: View {
             if let g = a.genres { genreSet.formUnion(g) }
             if let t = a.themes { themeSet.formUnion(t) }
         }
+        
+        print("🎯 Selected \(selectedAnime.count) anime")
+        print("🎯 Genres: \(genreSet)")
+        print("🎯 Themes: \(themeSet)")
 
-        let updatedProfile = TasteProfileStore.shared.applySelections(
+        // Update persistent profile (for future use)
+        let _ = TasteProfileStore.shared.applySelections(
             genres: genreSet,
             themes: themeSet,
             demographics: []
         )
 
-        let keywords = updatedProfile.topKeywords(limit: 8)
-        let query = keywords.isEmpty ? "anime" : keywords.joined(separator:" ")
-
-        do {
-            let response = try await JikanService.shared.searchAnime(query: query)
-            var mapped = response.data.map { Anime.fromJikan($0) }
-
-            let selectedIDs = Set(selectedAnime.map {$0.id})
-            mapped.removeAll { selectedIDs.contains($0.id) }
-
-            await MainActor.run {
-                recommendations = mapped
-                isGenerating = false
-                showResults = true
+        // Use advanced recommendation engine
+        let recommendations = await RecommendationEngine.generateRecommendations(
+            selectedAnime: selectedAnime,
+            selectedGenres: genreSet,
+            selectedThemes: themeSet
+        )
+        
+        print("✅ Generated \(recommendations.count) recommendations")
+        if !recommendations.isEmpty {
+            print("📊 Top 5 recommendations:")
+            for (idx, anime) in recommendations.prefix(5).enumerated() {
+                print("   \(idx + 1). \(anime.title) - Genres: \(anime.genres?.joined(separator: ", ") ?? "none")")
             }
-        } catch {
-            await MainActor.run {
-                generationError = "Couldn't fetch recommendations"
-                isGenerating = false
-            }
+        }
+
+        await MainActor.run {
+            self.recommendations = recommendations
+            self.isGenerating = false
+            self.showResults = true
         }
     }
 }

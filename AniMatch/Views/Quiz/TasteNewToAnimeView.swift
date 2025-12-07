@@ -208,45 +208,32 @@ struct TasteNewToAnimeView: View {
         let demoSet: Set<String> = []  // extend later if you add demographics
 
         // Update persistent profile
-        let profile = TasteProfileStore.shared.applySelections(
+        let _ = TasteProfileStore.shared.applySelections(
             genres: genreSet,
             themes: themeSet,
             demographics: demoSet
         )
 
-        // Build keywords for Jikan
-        let keywordsSet = genreSet.union(themeSet)
-        let keywords = keywordsSet.isEmpty
-            ? profile.topKeywords(limit: 6)
-            : Array(keywordsSet)
+        // Use advanced recommendation engine
+        let recommendations = await RecommendationEngine.generateRecommendations(
+            selectedAnime: [],
+            selectedGenres: genreSet,
+            selectedThemes: themeSet
+        )
 
-        let query = keywords.isEmpty
-            ? "anime"
-            : keywords.joined(separator: " ")
+        // Save quiz result to Firestore
+        TasteQuizResultStore.shared.saveLastQuiz(
+            selectedGenres: Array(genreSet),
+            selectedThemes: Array(themeSet),
+            selectedDemographics: Array(demoSet),
+            likedAnimeTitles: [],
+            recommendations: recommendations
+        )
 
-        do {
-            let response = try await JikanService.shared.searchAnime(query: query)
-            let mapped = response.data.map { Anime.fromJikan($0) }
-
-            // Save quiz result to Firestore
-            TasteQuizResultStore.shared.saveLastQuiz(
-                selectedGenres: Array(genreSet),
-                selectedThemes: Array(themeSet),
-                selectedDemographics: Array(demoSet),
-                likedAnimeTitles: [],
-                recommendations: mapped
-            )
-
-            await MainActor.run {
-                self.recommendations = mapped
-                self.isLoading = false
-                self.showResults = true
-            }
-        } catch {
-            await MainActor.run {
-                self.errorMessage = "Couldn’t fetch anime for those choices. Try again."
-                self.isLoading = false
-            }
+        await MainActor.run {
+            self.recommendations = recommendations
+            self.isLoading = false
+            self.showResults = true
         }
     }
 

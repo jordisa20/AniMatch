@@ -13,6 +13,7 @@ struct TasteQuizResultsView: View {
     @State private var selectedAnime: Anime? = nil
     @State private var sortOption: SortOption = .bestMatch
 
+    // Use current profile (which should reflect the latest quiz selection)
     private let profile: TasteProfile = TasteProfileStore.shared.currentProfile()
 
     enum SortOption: String, CaseIterable, Identifiable {
@@ -59,9 +60,9 @@ struct TasteQuizResultsView: View {
         }
 
         // Filter out *really* old and unpopular stuff
-        let filtered = scored.filter { scored in
-            let year = scored.anime.airYear ?? 0
-            let pop = scored.anime.popularityRank ?? 9999
+        let filtered = scored.filter { item in
+            let year = item.anime.airYear ?? 0
+            let pop = item.anime.popularityRank ?? 9999
             return year >= 2010 || pop <= 1500
         }
 
