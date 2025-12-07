@@ -38,13 +38,17 @@ struct AniMatchApp: App {
 
     var body: some Scene {
         WindowGroup {
-            Group {
+            ZStack {
                 if showLaunch {
                     LaunchView()
                         .environmentObject(watchlistModel)
+                        .transition(.opacity)
+                        .zIndex(1)
                         .onAppear {
                             DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-                                showLaunch = false
+                                withAnimation(.easeInOut(duration: 0.5)) {
+                                    showLaunch = false
+                                }
                             }
                         }
                 } else {
@@ -52,9 +56,12 @@ struct AniMatchApp: App {
                         .environmentObject(watchlistModel)
                         .preferredColorScheme(isDarkMode ? .dark : .light)
                         .tint(Color(hexValue: accentColorHex))  // use ONLY the hex-based accent
+                        .transition(.opacity)
+                        .zIndex(0)
                 }
             }
             .preferredColorScheme(isDarkMode ? .dark : .light)
+            .animation(.easeInOut(duration: 0.5), value: showLaunch)
         }
     }
 }
