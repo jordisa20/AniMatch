@@ -102,6 +102,14 @@ struct SettingsView: View {
                     Button("Log Out", role: .destructive) {
                         do {
                             try Auth.auth().signOut()
+                            
+                            // Clear user-specific data
+                            UserDefaults.standard.removeObject(forKey: "username")
+                            UserDefaults.standard.removeObject(forKey: "avatarImageData")
+                            
+                            // Mark that user explicitly logged out
+                            UserDefaults.standard.set(true, forKey: "hasExplicitlyLoggedOut")
+                            
                         } catch {
                             print("Firebase Sign-Out Error:", error.localizedDescription)
                         }

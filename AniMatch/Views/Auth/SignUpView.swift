@@ -123,10 +123,16 @@ struct SignUpView: View {
                                     return
                                 }
 
-                                // 3️⃣ Store username locally for use in ProfileView, etc
+                                // 3️⃣ Clear previous user's avatar when new user signs up
+                                UserDefaults.standard.removeObject(forKey: "avatarImageData")
+                                
+                                // 4️⃣ Store username locally for use in ProfileView, etc
                                 storedUsername = username
 
-                                // 4️⃣ Mark user as logged in
+                                // 5️⃣ Clear the explicit logout flag on successful signup
+                                UserDefaults.standard.set(false, forKey: "hasExplicitlyLoggedOut")
+
+                                // 6️⃣ Mark user as logged in
                                 isLoggedIn = true
                                 dismiss()
                             }

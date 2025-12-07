@@ -92,6 +92,9 @@ struct LoginView: View {
                                     return
                                 }
 
+                                // Clear previous user's avatar when new user logs in
+                                UserDefaults.standard.removeObject(forKey: "avatarImageData")
+                                
                                 if let data = snapshot?.data(),
                                    let savedUsername = data["username"] as? String {
 
@@ -101,6 +104,9 @@ struct LoginView: View {
                                     storedUsername = email.components(separatedBy: "@").first ?? "User"
                                 }
 
+                                // Clear the explicit logout flag on successful login
+                                UserDefaults.standard.set(false, forKey: "hasExplicitlyLoggedOut")
+                                
                                 isLoggedIn = true
                             }
                         }

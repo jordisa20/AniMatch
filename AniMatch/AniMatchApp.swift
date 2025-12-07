@@ -18,11 +18,20 @@ struct AniMatchApp: App {
 
     @AppStorage("isDarkMode") private var isDarkMode = false
     @AppStorage("accentColorHex") private var accentColorHex: String = "#A273FF"
+    @AppStorage("hasExplicitlyLoggedOut") private var hasExplicitlyLoggedOut = false
     
     init() {
         FirebaseApp.configure()
-        // If a user is already logged in from a previous session, keep them logged in
-        if Auth.auth().currentUser != nil {
+        
+        // Check if user explicitly logged out - if so, don't auto-login
+        let hasExplicitlyLoggedOut = UserDefaults.standard.bool(forKey: "hasExplicitlyLoggedOut")
+        
+        if hasExplicitlyLoggedOut {
+            // User explicitly logged out, sign them out from Firebase and don't auto-login
+            try? Auth.auth().signOut()
+            // Keep isLoggedIn as false
+        } else if Auth.auth().currentUser != nil {
+            // User is authenticated and hasn't explicitly logged out - auto-login
             _isLoggedIn = State(initialValue: true)
         }
     }

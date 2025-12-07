@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import FirebaseAuth
 
 struct ProfileView: View {
     @Binding var isLoggedIn: Bool
@@ -87,6 +88,21 @@ struct ProfileView: View {
                             }
                             
                             Button {
+                                // Sign out from Firebase
+                                do {
+                                    try Auth.auth().signOut()
+                                    
+                                    // Clear user-specific data
+                                    UserDefaults.standard.removeObject(forKey: "username")
+                                    UserDefaults.standard.removeObject(forKey: "avatarImageData")
+                                    
+                                    // Mark that user explicitly logged out
+                                    UserDefaults.standard.set(true, forKey: "hasExplicitlyLoggedOut")
+                                    
+                                } catch {
+                                    print("Sign out error: \(error.localizedDescription)")
+                                }
+                                
                                 isLoggedIn = false
                             } label: {
                                 Text("Log Out")
