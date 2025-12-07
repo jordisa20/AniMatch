@@ -247,11 +247,13 @@ struct TasteAnimePickerView: View {
         do {
             let response = try await JikanService.shared.searchAnime(query: query)
             let mapped = response.data.map { Anime.fromJikan($0) }
+            print("Quiz search for '\(query)' returned \(mapped.count) results")
             await MainActor.run {
                 searchResults = mapped
                 isSearching = false
             }
         } catch {
+            print("Quiz search error for '\(query)':", error)
             await MainActor.run {
                 searchError = "Couldn't fetch results"
                 isSearching = false

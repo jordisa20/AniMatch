@@ -46,13 +46,28 @@ final class JikanService {
 
     func fetch<T: Decodable>(_ endpoint: JikanEndpoint) async throws -> T {
         guard let url = endpoint.url else { throw URLError(.badURL) }
+        
+        // Debug logging for search queries
+        if case .search(let query, _) = endpoint {
+            print("🔍 JikanService: Searching for '\(query)' at URL: \(url.absoluteString)")
+        }
 
         let (data, response) = try await URLSession.shared.data(from: url)
-        guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
+        guard let http = response as? HTTPURLResponse else {
+            throw URLError(.badServerResponse)
+        }
+        
+        guard http.statusCode == 200 else {
+            print("❌ JikanService: HTTP \(http.statusCode) for URL: \(url.absoluteString)")
             throw URLError(.badServerResponse)
         }
 
-        return try JSONDecoder().decode(T.self, from: data)
+        do {
+            return try JSONDecoder().decode(T.self, from: data)
+        } catch {
+            print("❌ JikanService: Decode error for URL \(url.absoluteString): \(error)")
+            throw error
+        }
     }
 
     func searchAnime(query: String, page: Int = 1) async throws -> JikanAnimeResponse {

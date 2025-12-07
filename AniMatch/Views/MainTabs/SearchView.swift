@@ -275,6 +275,8 @@ extension SearchView {
             // Jikan search
             let response = try await JikanService.shared.searchAnime(query: query)
             let mapped = response.data.map { Anime.fromJikan($0) }
+            
+            print("Search for '\(query)' returned \(mapped.count) results")
 
             await MainActor.run {
                 self.searchResults = mapped
@@ -290,9 +292,9 @@ extension SearchView {
                 return
             }
 
-            print("Search error:", error)
+            print("Search error for '\(query)':", error)
             await MainActor.run {
-                self.errorMessage = "Couldn’t fetch search results. Try again."
+                self.errorMessage = "Couldn't fetch search results. Try again."
                 self.isLoading = false
             }
         }
