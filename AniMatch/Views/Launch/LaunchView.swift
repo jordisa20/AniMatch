@@ -39,11 +39,17 @@ struct LaunchView: View {
 
 
                 // TAGLINE
-                Text("“Let your taste build the perfect watchlist.”")
+                Text("\"Let your taste build the perfect watchlist.\"")
                     .font(.title3.weight(.semibold))        // slightly larger and bolder
                     .multilineTextAlignment(.center)
                     .foregroundColor(.white.opacity(0.92))
                     .padding(.horizontal, 40)
+                
+                // STUDENT INFO
+                Text("Jordan Johnson - Z23619354")
+                    .font(.subheadline.weight(.medium))
+                    .foregroundColor(.white.opacity(0.75))
+                    .padding(.top, 8)
             }
         }
     }
