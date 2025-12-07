@@ -216,4 +216,43 @@ AniMatch is a personalized anime recommendation app where users take a quiz on t
 ![](/demos/milestone9.gif)
 
 ---
+# Milestone 10 - Progress
+
+## Unit 10 — Sprint 3 Build Progress
+
+- [x] Full Taste Quiz architecture implemented (Experienced + New-to-Anime flows)  
+- [x] TasteAnimePickerView (experienced users) w/ search, popular rails & selection  
+- [x] TasteNewToAnimeView w/ multi-section chip selector  
+- [x] Search integrated directly with Jikan (async/await)  
+- [x] Genre + Theme extraction from selected anime  
+- [x] Personalized recommendations using TasteProfile logic  
+- [x] Recommendation filtering (remove previously selected anime)
+- [x] TasteQuizResultsView with multi-sort (Best Match, Popular, Highest Rated)
+- [x] Carousel layout with scaling and center-focused animation  
+- [x] AnimeDetailView wired from Taste Results  
+- [x] Beginner recommendation generation based on chips  
+- [x] Taste profile saved + persisted (TasteProfileStore / Firestore integration)
+- [x] Store latest quiz results to Firestore (TasteQuizResultStore)
+- [x] Load previously-generated results
+- [x] Re-run quiz anytime from Home CTA
+
+### UI & Theming Enhancements
+- [x] Complete design overhaul matching updated theme system  
+- [x] Full dark/light mode support  
+- [x] Custom user Accent Color applied across app  
+- [x] New theming & Color system (.aniAccent, .aniBackground, etc.)
+- [x] Global background rework (.systemBackground based)  
+- [x] Global text colors flipped per appearance (UIColor.label)  
+
+### Core App Improvements
+- [x] Polished Search experience (debounced search, sorting & filters)
+- [x] Watchlist fully functional w/ Completed section  
+- [x] Local persistence for watchlist entries  
+- [x] Cleaned unused assets & removed outdated files  
+
+## Media
+
+![](/demos/finalDemo.mkv)
+
+
 
