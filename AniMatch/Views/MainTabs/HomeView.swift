@@ -15,6 +15,7 @@ struct HomeView: View {
     @State private var recommended: [Anime] = []
     @State private var isLoading = true
     @State private var selectedAnime: Anime? = nil
+    @State private var loadTask: Task<Void, Never>?
 
     var body: some View {
         NavigationStack {
@@ -54,7 +55,16 @@ struct HomeView: View {
                     currentStep: .constant(0)
                 )
             }
-            .task { await loadHomeData() }
+            .task {
+                // Cancel any existing task
+                loadTask?.cancel()
+                loadTask = Task {
+                    await loadHomeData()
+                }
+            }
+            .onDisappear {
+                loadTask?.cancel()
+            }
             .navigationTitle("AniMatch")
             .navigationBarTitleDisplayMode(.large)
         }
@@ -97,10 +107,16 @@ struct HomeView: View {
 
     // MARK: - Load Recommendations
     private func loadHomeData() async {
+        // Check if task was cancelled
+        guard !Task.isCancelled else { return }
+        
         isLoading = true
 
         do {
             let response: JikanAnimeResponse = try await JikanService.shared.fetch(.topAnime)
+            
+            // Check again after async call
+            guard !Task.isCancelled else { return }
             
             let animes = response.data.map { Anime.fromJikan($0) }
 
@@ -114,10 +130,20 @@ struct HomeView: View {
             }
         }
         catch {
-            print("Error loading recommended anime:", error)
+            // Don't log cancellation errors - they're normal when views disappear
+            if !(error is CancellationError) {
+                if let urlError = error as? URLError, urlError.code == .cancelled {
+                    // URL cancellation is also normal, don't log
+                } else {
+                    print("Error loading recommended anime:", error)
+                }
+            }
         }
 
-        isLoading = false
+        // Only update loading state if not cancelled
+        if !Task.isCancelled {
+            isLoading = false
+        }
     }
 
     // MARK: - UI Section
