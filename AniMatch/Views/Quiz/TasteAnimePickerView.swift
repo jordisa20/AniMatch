@@ -297,10 +297,49 @@ struct TasteAnimePickerView: View {
             selectedThemes: themeSet
         )
         
+        // Calculate what will actually be shown in the app (matching TasteQuizResultsView logic)
+        let currentYear = Calendar.current.component(.year, from: Date())
+        let profile = TasteProfileStore.shared.currentProfile()
+        
+        struct Scored {
+            let anime: Anime
+            let score: Double
+        }
+        
+        let scored: [Scored] = recommendations.map { anime in
+            let tasteScore = profile.score(for: anime)
+            let year = anime.airYear ?? 0
+            let recencyBoost: Double
+            if year >= currentYear - 1 {
+                recencyBoost = 2.0
+            } else if year >= currentYear - 3 {
+                recencyBoost = 1.2
+            } else if year >= 2015 {
+                recencyBoost = 0.5
+            } else {
+                recencyBoost = 0.0
+            }
+            let popularityRank = anime.popularityRank ?? 9999
+            let popularityBoost = max(0, 2000 - Double(popularityRank)) / 2000.0
+            let total = tasteScore + recencyBoost + popularityBoost
+            return Scored(anime: anime, score: total)
+        }
+        
+        let filtered = scored.filter { item in
+            let year = item.anime.airYear ?? 0
+            let pop = item.anime.popularityRank ?? 9999
+            return year >= 2010 || pop <= 1500
+        }
+        
+        let finalList = filtered
+            .sorted { $0.score > $1.score }
+            .prefix(10)
+            .map { $0.anime }
+        
         print("✅ Generated \(recommendations.count) recommendations")
-        if !recommendations.isEmpty {
-            print("📊 Top 5 recommendations:")
-            for (idx, anime) in recommendations.prefix(5).enumerated() {
+        if !finalList.isEmpty {
+            print("📊 Top 5 recommendations (as shown in app):")
+            for (idx, anime) in finalList.prefix(5).enumerated() {
                 print("   \(idx + 1). \(anime.title) - Genres: \(anime.genres?.joined(separator: ", ") ?? "none")")
             }
         }

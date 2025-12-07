@@ -81,10 +81,10 @@ struct RecommendationEngine {
         var allResults: [Anime] = []
         var seenIDs: Set<String> = []
         
-        // 1. Fetch from genre-based endpoints (multiple genres, multiple pages)
+        // 1. Fetch from genre-based endpoints (reduced: 3 genres, 2 pages each = 6 requests)
         let genreIDs = selectedGenres.compactMap { genreMap[$0] }
-        for genreID in genreIDs.prefix(5) {
-            for page in 1...3 {
+        for genreID in genreIDs.prefix(3) {
+            for page in 1...2 {
                 do {
                     let response: JikanAnimeResponse = try await JikanService.shared.fetch(.discoverGenre(genre: genreID, page: page))
                     for anime in response.data.map({ Anime.fromJikan($0) }) {
@@ -101,43 +101,40 @@ struct RecommendationEngine {
             }
         }
         
-        // 2. Fetch from theme-based endpoints
+        // 2. Fetch from theme-based endpoints (reduced: 2 themes, 1 page each = 2 requests)
         let themeIDs = selectedThemes.compactMap { themeMap[$0] }
-        for themeID in themeIDs.prefix(4) {
-            for page in 1...2 {
-                do {
-                    let response: JikanAnimeResponse = try await JikanService.shared.fetch(.discoverTheme(theme: themeID, page: page))
-                    for anime in response.data.map({ Anime.fromJikan($0) }) {
-                        if !seenIDs.contains(anime.id) && !selectedIDs.contains(anime.id) {
-                            if shouldInclude(anime) {
-                                allResults.append(anime)
-                                seenIDs.insert(anime.id)
-                            }
+        for themeID in themeIDs.prefix(2) {
+            do {
+                let response: JikanAnimeResponse = try await JikanService.shared.fetch(.discoverTheme(theme: themeID, page: 1))
+                for anime in response.data.map({ Anime.fromJikan($0) }) {
+                    if !seenIDs.contains(anime.id) && !selectedIDs.contains(anime.id) {
+                        if shouldInclude(anime) {
+                            allResults.append(anime)
+                            seenIDs.insert(anime.id)
                         }
                     }
-                } catch {
-                    print("Error fetching theme \(themeID) page \(page): \(error)")
                 }
+            } catch {
+                print("Error fetching theme \(themeID): \(error)")
             }
         }
         
-        // 3. Multiple search queries based on genre/theme combinations
+        // 3. Search queries (reduced: 3 queries, 1 page each = 3 requests)
+        // Total: 6 + 2 + 3 = 11 requests (down from ~33)
         let searchQueries = buildSearchQueries(genres: selectedGenres, themes: selectedThemes)
-        for query in searchQueries.prefix(5) {
-            for page in 1...2 {
-                do {
-                    let response = try await JikanService.shared.searchAnime(query: query, page: page)
-                    for anime in response.data.map({ Anime.fromJikan($0) }) {
-                        if !seenIDs.contains(anime.id) && !selectedIDs.contains(anime.id) {
-                            if shouldInclude(anime) {
-                                allResults.append(anime)
-                                seenIDs.insert(anime.id)
-                            }
+        for query in searchQueries.prefix(3) {
+            do {
+                let response = try await JikanService.shared.searchAnime(query: query, page: 1)
+                for anime in response.data.map({ Anime.fromJikan($0) }) {
+                    if !seenIDs.contains(anime.id) && !selectedIDs.contains(anime.id) {
+                        if shouldInclude(anime) {
+                            allResults.append(anime)
+                            seenIDs.insert(anime.id)
                         }
                     }
-                } catch {
-                    print("Error searching '\(query)' page \(page): \(error)")
                 }
+            } catch {
+                print("Error searching '\(query)': \(error)")
             }
         }
         
@@ -156,7 +153,7 @@ struct RecommendationEngine {
         .sorted { $0.1 > $1.1 } // Sort by score descending
         
         // 5. Ensure variety - limit per genre/theme
-        let diversified = diversifyResults(scored: filtered, limit: 40)
+        let diversified = diversifyResults(scored: filtered, limit: 10)
         
         return diversified
     }

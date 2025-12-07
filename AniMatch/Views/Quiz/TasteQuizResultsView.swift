@@ -68,7 +68,7 @@ struct TasteQuizResultsView: View {
 
         return filtered
             .sorted { $0.score > $1.score }
-            .prefix(40)
+            .prefix(10)
             .map { $0.anime }
     }
 
