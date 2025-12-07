@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import Foundation
 
 struct TasteAnimePickerView: View {
 
@@ -280,8 +281,11 @@ struct TasteAnimePickerView: View {
         }
         
         print("🎯 Selected \(selectedAnime.count) anime")
+        fflush(stdout)
         print("🎯 Genres: \(genreSet)")
+        fflush(stdout)
         print("🎯 Themes: \(themeSet)")
+        fflush(stdout)
 
         // Update persistent profile (for future use)
         let _ = TasteProfileStore.shared.applySelections(
@@ -337,10 +341,13 @@ struct TasteAnimePickerView: View {
             .map { $0.anime }
         
         print("✅ Generated \(recommendations.count) recommendations")
+        fflush(stdout)
         if !finalList.isEmpty {
             print("📊 Top 5 recommendations (as shown in app):")
+            fflush(stdout)
             for (idx, anime) in finalList.prefix(5).enumerated() {
                 print("   \(idx + 1). \(anime.title) - Genres: \(anime.genres?.joined(separator: ", ") ?? "none")")
+                fflush(stdout)
             }
         }
 
