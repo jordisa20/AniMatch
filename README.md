@@ -250,6 +250,8 @@ AniMatch is a personalized anime recommendation app where users take a quiz on t
 - [x] Local persistence for watchlist entries  
 - [x] Cleaned unused assets & removed outdated files  
 
+Originally, the concept for AniMatch centered on a guided filtering system based on genres, themes, and favorite shows. However, throughout development, the quiz implementation evolved into something that functions more like the primary recommendation method rather than just a filter. Because of that shift, the idea changed direction to make the quiz the main entry point into personalized recommendations. The search and browsing features are still included, but the quiz now drives the core personalized experience rather than acting as a secondary filtering tool. This change allowed the project to remain focused on recommendation logic while still showcasing curated categories, real-time search, and user tracking features.
+
 ## Media
 
 Click the image below to be directed to the YouTube demonstration video.
