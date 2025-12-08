@@ -252,7 +252,8 @@ AniMatch is a personalized anime recommendation app where users take a quiz on t
 
 ## Media
 
-![](/demos/finalDemo.mkv)
+Click the image below to be directed to the YouTube demonstration video.
 
+[![Watch the video](https://i.imgur.com/sfcgN7E.png)](https://www.youtube.com/watch?v=zACWRpopUoc)
 
 
